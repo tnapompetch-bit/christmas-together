@@ -78,7 +78,7 @@
       .gallery { grid-template-columns:repeat(2,1fr); }
       #people { grid-template-columns:1fr; }
     }
-  </style>
+  #placementBar{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 24px));padding:16px;background:#fffaf4f5;border-radius:22px;box-shadow:0 12px 50px #46301d33;z-index:16;text-align:center}#placementBar[hidden]{display:none}#placementBar .row{justify-content:center;margin-top:10px}#placementBar button:disabled{opacity:.4;cursor:not-allowed}#world.placing canvas{cursor:crosshair}#pickPosition{width:100%;margin-top:12px;background:#e7f0e8;color:#244b38;border:1px solid #a9c7b0;padding:12px}#positionLabel{margin-top:6px;font-size:12px;color:#426b52}</style>
   <script type="importmap">{
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -153,7 +153,7 @@
 
       <label>ตำแหน่งรอบต้นไม้</label>
       <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0" />
-      <button class="primary pill" id="add">แขวนบนต้นไม้</button>
+      <button id="pickPosition" class="pill">◎ เลือกตำแหน่งบนต้นไม้ 3D</button><div id="positionLabel">เลือกด้วยการคลิกบนต้นไม้ หรือใช้แถบปรับตำแหน่ง</div><button class="primary pill" id="add">แขวนบนต้นไม้</button>
       <p id="status" class="muted" style="margin-top:10px"></p>
     </div>
 
@@ -168,7 +168,7 @@
     </div>
   </section>
 
-  <div id="info" hidden></div>
+  <div id="placementBar" hidden><strong>เลือกจุดแขวนบนต้นไม้</strong><p id="placementMessage" style="margin:6px 0">หมุนหรือซูมเพื่อหาตำแหน่ง แล้วแตะหรือคลิกบนกิ่งไม้</p><div class="row"><button id="cancelPosition" class="subtle pill">ยกเลิก</button><button id="confirmPosition" class="primary pill" style="width:auto;margin:0" disabled>✓ ใช้ตำแหน่งนี้</button></div></div><div id="info" hidden></div>
   <div id="notice">กำลังโหลดฉาก 3D…</div>
 
   <script type="module">
@@ -819,6 +819,7 @@
 
     function resetForm() {
       editingIndex = -1;
+      $('positionLabel').textContent='เลือกด้วยการคลิกบนต้นไม้ หรือใช้แถบปรับตำแหน่ง';
       currentKind = 'elf';
       currentPhoto = '';
       $('photo').value = '';
@@ -848,6 +849,7 @@
     function editItem(index) {
       const d = store.decorations[index]; if(!d) return;
       editingIndex = index;
+      $('positionLabel').textContent='เลือกตำแหน่งใหม่บนต้นไม้ได้';
       currentKind = d.kind;
       currentPhoto = d.photo || '';
       $('name').value = d.name || '';
@@ -879,7 +881,7 @@
     if(store.topStarPhoto) { $('ctoPreview').src = store.topStarPhoto; $('ctoPreview').classList.remove('hidden'); }
     rebuild();
 
-    $('open').onclick = () => { resetForm(); $('panel').hidden = false; controls.autoRotate = false; };
+    $('open').onclick = () => { if(pickingPosition)return; resetForm(); $('panel').hidden = false; controls.autoRotate = false; };
     $('close').onclick = () => $('panel').hidden = true;
     $('home').onclick = () => { camera.position.set(0,5.8,20); controls.target.set(0,4.7,0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
@@ -947,11 +949,63 @@
     };
 
     const raycaster = new THREE.Raycaster();
-    let pointerDown = null;
+    let pickingPosition = false, candidate = null, pointerDown = null;
+    let placementVersion = 0, previewObject = null;
+    const marker = new THREE.Mesh(new THREE.TorusGeometry(0.25,0.035,12,40),new THREE.MeshBasicMaterial({color:0xffe49a,depthTest:false,transparent:true,opacity:0.95}));
+    marker.visible=false; marker.renderOrder=1000; scene.add(marker);
+    // Smooth invisible conical surface provides a fallback for gaps between needles.
+    const pickRadius = 3.25;
+    const pickSurface = new THREE.Mesh(new THREE.ConeGeometry(pickRadius,9.25,64,1,true),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,visible:false}));
+    pickSurface.position.y=9.25/2; scene.add(pickSurface);
+    function disposePreview(){
+      if(!previewObject)return;
+      scene.remove(previewObject);
+      previewObject.traverse(o=>{o.geometry?.dispose(); if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.map?.dispose();m.dispose();}}});
+      previewObject=null;
+    }
+    function endPlacement(accept){
+      if(accept && candidate){
+        $('height').value=candidate.h;
+        $('angle').value=candidate.a;
+        $('positionLabel').textContent='✓ เลือกตำแหน่งบนต้นไม้แล้ว';
+      }
+      pickingPosition=false;candidate=null;placementVersion++;marker.visible=false;disposePreview();
+      $('world').classList.remove('placing');$('placementBar').hidden=true;$('panel').hidden=false;
+    }
+    $('pickPosition').onclick=()=>{
+      pickingPosition=true;candidate=null;placementVersion++;disposePreview();marker.visible=false;
+      $('panel').hidden=true;$('info').hidden=true;$('placementBar').hidden=false;
+      $('confirmPosition').disabled=true;$('placementMessage').textContent='หมุนหรือซูมเพื่อหาตำแหน่ง แล้วแตะหรือคลิกบนกิ่งไม้';
+      $('world').classList.add('placing');controls.autoRotate=false;$('rotate').textContent='▶';
+    };
+    $('cancelPosition').onclick=()=>endPlacement(false);
+    $('confirmPosition').onclick=()=>{if(candidate)endPlacement(true)};
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&pickingPosition)endPlacement(false)});
+    async function chooseTreePosition(){
+      const hit=raycaster.intersectObject(treeMesh,false)[0] || raycaster.intersectObject(pickSurface,false)[0];
+      if(!hit){$('placementMessage').textContent='กรุณาคลิกบนต้นไม้';return}
+      const p=hit.point;
+      const h=THREE.MathUtils.clamp((p.y-0.72)/8.08,0.14,0.88);
+      const a=(Math.atan2(p.x,p.z)+TAU)%TAU;
+      candidate={h:+h.toFixed(2),a:+a.toFixed(2)};
+      const y=0.72+candidate.h*8.08,r=3.25*Math.pow(1-y/9.25,0.83)+0.18;
+      marker.position.set(Math.sin(candidate.a)*r,y,Math.cos(candidate.a)*r);
+      marker.visible=true;
+      $('confirmPosition').disabled=false;
+      $('placementMessage').textContent='เลือกจุดแล้ว — แตะจุดอื่นเพื่อเปลี่ยน หรือกดยืนยัน';
+      const version=++placementVersion;
+      disposePreview();
+      const obj=await createOrnamentObject({kind:currentKind,name:$('name').value.trim(),wish:$('wish').value.trim(),photo:currentPhoto,size:+$('size').value,...candidate},-1);
+      if(!pickingPosition||version!==placementVersion){
+        scene.remove(obj);obj.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){m.map?.dispose();m.dispose()}}});return;
+      }
+      previewObject=obj;
+    }
     renderer.domElement.addEventListener('pointerdown', (e) => pointerDown = [e.clientX, e.clientY]);
     renderer.domElement.addEventListener('pointerup', (e) => {
       if(!pointerDown || Math.hypot(e.clientX-pointerDown[0], e.clientY-pointerDown[1]) > 5) return;
       raycaster.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1, -e.clientY/innerHeight*2+1), camera);
+      if(pickingPosition){void chooseTreePosition();return;}
       const hit = raycaster.intersectObjects(objects, true)[0];
       if(!hit) { $('info').hidden = true; return; }
       let node = hit.object;
@@ -1028,6 +1082,7 @@
       bulbObjects.forEach((b, i) => b.material.emissiveIntensity = 1.5 + 0.8*Math.sin(t*1.5 + i));
       topperGroup.rotation.y = t * 0.23;
       controls.update();
+      if(marker.visible)marker.quaternion.copy(camera.quaternion);
       renderer.render(scene, camera);
     }
     animate();
