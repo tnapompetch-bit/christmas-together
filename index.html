@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Christmas Together — Premium 3D Ornament Studio</title>
+  <title>Christmas Together · Deploy Your Dream</title>
   <style>
     * { box-sizing: border-box; }
     :root {
@@ -31,50 +31,14 @@
     header > * { pointer-events:auto; }
     .brand { font-size:23px; font-weight:900; line-height:1; letter-spacing:-.5px; text-shadow:0 3px 20px rgba(0,0,0,.14); }
     .brand small { display:block; font-size:10px; letter-spacing:2.4px; opacity:.95; margin-top:6px; font-weight:600; }
-    .devPill {
-      display:inline-flex; align-items:center; gap:6px; margin-top:8px;
-      background:rgba(25,74,52,.9); color:#f9ebd4; padding:4px 9px;
-      border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.3px;
-      border:1px solid rgba(154,235,187,.35); backdrop-filter:blur(6px);
-      transition:padding .15s ease, background .15s ease;
+    .themePill {
+      display:inline-flex; align-items:center; gap:6px; margin-top:9px;
+      background:linear-gradient(135deg, rgba(32,73,54,.88), rgba(45,98,74,.86));
+      color:#fce8bc; padding:5px 13px; border-radius:999px;
+      font:700 11px/1.1 Georgia, serif; letter-spacing:1.3px; text-transform:uppercase;
+      border:1px solid rgba(252,232,188,.45); box-shadow:0 8px 24px rgba(0,0,0,.14);
+      backdrop-filter:blur(6px);
     }
-    .devPill.legacyMode {
-      background:rgba(122,74,34,.92); border-color:rgba(255,219,165,.45);
-    }
-    .devPill.collapsed { padding:4px 8px; }
-    .devPill.collapsed .devBody { display:none; }
-    .devPill .devBody { display:inline-flex; align-items:center; gap:6px; }
-    .devPill button {
-      background:#f4d48c; color:#2b211a; padding:2px 8px; border-radius:999px;
-      font-size:10px; font-weight:800; cursor:pointer;
-    }
-    .devPill .devToggle {
-      background:rgba(255,255,255,.16); color:#f9ebd4; padding:2px 7px;
-      font-size:10px; font-weight:700;
-    }
-    .legendBar {
-      display:flex; flex-wrap:wrap; gap:5px; align-items:center;
-      margin:0 0 8px; padding:6px 8px; border-radius:11px;
-      background:#fff; border:1px solid var(--line); font-size:9.5px; color:#5e524a;
-    }
-    .originTag {
-      display:inline-flex; align-items:center; gap:3px;
-      padding:2px 6px; border-radius:999px; font-size:9px; font-weight:800;
-      letter-spacing:.2px; line-height:1.2; white-space:nowrap;
-    }
-    .originTag.new3d { background:#1d6b47; color:#fff; }
-    .originTag.upgraded { background:#2a7f62; color:#fff; }
-    .originTag.new2d { background:#7d3f75; color:#fff; }
-    .originTag.legacy { background:#d8c6b2; color:#4f3e31; }
-    .preset { position:relative; }
-    .preset .cardTag {
-      position:absolute; top:5px; left:5px; z-index:2;
-      box-shadow:0 2px 6px rgba(0,0,0,.14); pointer-events:none;
-    }
-    .preset.is-legacy { background:#f8f3ec; border-style:dashed; }
-    .preset.is-legacy img { opacity:.68; filter:grayscale(.35); }
-    .previewBadge.legacy { background:rgba(135,76,28,.9); color:#fff2db; }
-    .previewBadge.new3d { background:rgba(24,92,61,.9); color:#ecfff5; }
     .benchBox {
       position:fixed; left:16px; top:98px; z-index:200;
       background:rgba(16,34,28,.94); color:#f3e8d4; border-radius:14px;
@@ -260,14 +224,8 @@
 
   <header>
     <div>
-      <div class="brand">CHRISTMAS TOGETHER<small>PREMIUM 3D ORNAMENT STUDIO · STAGE 2</small></div>
-      <div class="devPill" id="devPill">
-        <button class="devToggle" id="collapseDev" aria-expanded="true" title="หุบ / ขยายแถบ Debug">‹ หุบ</button>
-        <span class="devBody">
-          <span id="modeBadge">★ ของใหม่ 3D (Stage 2)</span>
-          <button id="toggleDevMode" title="สลับเทียบระหว่างของใหม่ 3D กับ Legacy เดิม">เทียบ Legacy</button>
-        </span>
-      </div>
+      <div class="brand">CHRISTMAS TOGETHER<small>HOLIDAY ORNAMENT STUDIO</small></div>
+      <div class="themePill">✦ Deploy Your Dream</div>
     </div>
     <div class="actions">
       <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks">✦ 3D Gallery</a>
@@ -296,15 +254,8 @@
 
     <div class="previewStage">
       <div id="preview3d"></div>
-      <div class="previewBadge" id="previewBadge">360° Real 3D Model</div>
+      <div class="previewBadge" id="previewBadge">360° Preview</div>
       <div class="previewHint">Drag to orbit 360°</div>
-    </div>
-
-    <div class="legendBar">
-      <span class="originTag new3d">★ NEW 3D</span> ของใหม่
-      <span class="originTag upgraded">✦ อัปเกรด 3D</span> แทนของเดิม
-      <span class="originTag new2d">NEW 2D</span> ภาพต้นฉบับ
-      <span class="originTag legacy">LEGACY</span> ของเดิม V3
     </div>
 
     <div class="gallery" id="gallery"></div>
@@ -375,7 +326,7 @@
     const TAU = Math.PI * 2;
     const STORAGE_KEY = 'christmas-together-v3';
     const MAX_ORNAMENTS = 50;
-    const PHOTO_KINDS = new Set(['elf', 'card', 'photo-circle', 'photo-bauble']);
+    const PHOTO_KINDS = new Set(['card', 'photo-circle', 'photo-bauble']);
     const PALETTES = [0xb31d2c, 0xd8a84e, 0x2f6d4a, 0x3b6399, 0xc76982, 0xc4ae90];
 
     let renderer;
@@ -630,7 +581,6 @@
     const catalog = new OrnamentCatalog();
     const previewRenderer = new PreviewRenderer($('preview3d'));
 
-    let devDraftMode = true;
     let activeCategory = 'nompong-3d';
     let currentKind = 'nompong-reindeer';
     let currentPhoto = '';
@@ -639,44 +589,16 @@
     const objects = [];
     const swingGroups = [];
 
-    function makeLegacyFallback(kind, idx) {
-      const g = new THREE.Group();
-      const col = PALETTES[idx % PALETTES.length];
-      const ball = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 22, 16),
-        new THREE.MeshPhysicalMaterial({ color: col, metalness: 0.2, roughness: 0.16, clearcoat: 1 })
-      );
-      ball.position.y = -0.46;
-      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.1, 16), new THREE.MeshStandardMaterial({ color: 0xdfb45e, metalness: 0.88, roughness: 0.25 }));
-      cap.position.y = -0.14;
-      const loop = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 18), new THREE.MeshStandardMaterial({ color: 0xe8c46e, metalness: 0.9, roughness: 0.22 }));
-      loop.position.y = -0.07;
-      g.add(ball, cap, loop);
-      const sw = new THREE.Group();
-      sw.userData.isSwingGroup = true;
-      sw.userData.swingPhase = Math.random() * TAU;
-      sw.userData.swingAmp = 0.025;
-      sw.add(g);
-      return sw;
-    }
-
     async function makeOrnamentModel(data, idx = 0) {
-      const item = catalog.resolve(data.kind, devDraftMode);
-      if (PHOTO_KINDS.has(data.kind) || item.type === 'photo') {
-        return createPhotoOrnament({ ...data, kind: PHOTO_KINDS.has(data.kind) ? data.kind : item.id });
+      const item = catalog.resolve(data.kind, true);
+      if (PHOTO_KINDS.has(item.id) || item.type === 'photo') {
+        return createPhotoOrnament({ ...data, kind: item.id });
       }
       let model;
       if (item.type === 'artwork') {
         model = await createArtworkOrnament(item);
-      } else if (devDraftMode && item.type === 'glb' && item.glbPath) {
-        try {
-          model = await assetManager.createInstance(item.glbPath, { scale: item.recommendedScale || 1.0 });
-        } catch (err) {
-          console.warn('GLB load failed, using fallback:', item.glbPath, err);
-          model = makeLegacyFallback(data.kind, idx);
-        }
       } else {
-        model = makeLegacyFallback(data.kind, idx);
+        model = await assetManager.createInstance(item.glbPath, { scale: item.recommendedScale || 1.0 });
       }
       // Attach a hanging Name/Wish gift tag plaque whenever the user explicitly sets custom text
       if (data.customText && (data.name || data.wish)) {
@@ -767,31 +689,6 @@
       return store.decorations.filter((d) => PHOTO_KINDS.has(d.kind)).length + (store.topStarPhoto ? 1 : 0);
     }
 
-    function getAssetOrigin(item) {
-      if (!item) return { label: 'LEGACY', detail: 'Legacy V3', cls: 'legacy', isLegacy: true };
-      if (item.type === 'glb') {
-        if (!devDraftMode) {
-          return { label: 'LEGACY', detail: 'กำลังแสดงโหมด Legacy Procedural เดิม', cls: 'legacy', isLegacy: true };
-        }
-        if (item.legacyKey) {
-          return { label: '✦ อัปเกรด 3D', detail: `โมเดล 3D ใหม่ (แทน Legacy "${item.legacyKey}")`, cls: 'upgraded', isLegacy: false };
-        }
-        return { label: '★ NEW 3D', detail: 'โมเดล 3D Blender ใหม่ (Stage 2)', cls: 'new3d', isLegacy: false };
-      }
-      if (item.type === 'artwork') {
-        return {
-          label: item.isQR ? 'NEW QR' : 'NEW 2D',
-          detail: item.isQR ? 'การ์ด QR ต้นฉบับใหม่ (Stage 2)' : 'ของตกแต่งภาพต้นฉบับใหม่ (Stage 2)',
-          cls: 'new2d',
-          isLegacy: false,
-        };
-      }
-      if (item.id === 'elf' || item.id === 'card') {
-        return { label: 'LEGACY V3', detail: 'ของตกแต่งรูปพนักงานเดิม (V3 · ปรับปรุงจุดแขวน)', cls: 'legacy', isLegacy: true };
-      }
-      return { label: '★ NEW PHOTO', detail: 'ของตกแต่งรูปพนักงานแบบใหม่ (Stage 2)', cls: 'new3d', isLegacy: false };
-    }
-
     async function rebuild() {
       while (objects.length) {
         const o = objects.pop();
@@ -811,8 +708,7 @@
     }
 
     async function updateLive3DPreview() {
-      const item = catalog.resolve(currentKind, devDraftMode);
-      const origin = getAssetOrigin(item);
+      const item = catalog.resolve(currentKind, true);
       const nameVal = $('name').value.trim();
       const wishVal = $('wish').value.trim();
       const previewModel = await makeOrnamentModel({
@@ -824,16 +720,7 @@
         size: 1.0,
       }, 0);
       previewRenderer.setModel(previewModel);
-
-      const badge = $('previewBadge');
-      badge.className = 'previewBadge ' + (origin.isLegacy ? 'legacy' : 'new3d');
-      if (item.type === 'glb') {
-        badge.textContent = devDraftMode
-          ? `${origin.label} · ${(item.triangles || 0).toLocaleString()} tris`
-          : `LEGACY FALLBACK · โหมดทรงกลมเดิม`;
-      } else {
-        badge.textContent = `${origin.label} · ${origin.detail}`;
-      }
+      $('previewBadge').textContent = item.displayName;
     }
 
     function renderCategoryTabs() {
@@ -856,16 +743,11 @@
       $('gallery').replaceChildren();
       const items = catalog.getByCategory(activeCategory);
       items.forEach((item) => {
-        const origin = getAssetOrigin(item);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'preset' + (currentKind === item.id ? ' active' : '') + (origin.isLegacy ? ' is-legacy' : '');
+        btn.className = 'preset' + (currentKind === item.id ? ' active' : '');
         btn.dataset.kind = item.id;
-        btn.title = `${item.displayName} — ${origin.detail}`;
-        const tag = document.createElement('span');
-        tag.className = `originTag cardTag ${origin.cls}`;
-        tag.textContent = origin.label;
-        btn.append(tag);
+        btn.title = item.displayName;
         if (item.thumbnailPath) {
           const img = document.createElement('img');
           img.src = item.thumbnailPath;
@@ -881,7 +763,7 @@
         const b = document.createElement('b');
         b.textContent = item.displayName;
         btn.append(b);
-        btn.setAttribute('aria-label', `${item.displayName} (${origin.label}) — drag to tree`);
+        btn.setAttribute('aria-label', `${item.displayName} — drag to tree`);
         btn.onclick = () => {
           if (Date.now() < suppressClickUntil) return;
           selectPreset(item.id);
@@ -893,14 +775,8 @@
 
     function updateSelectionUI() {
       document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.kind === currentKind));
-      const item = catalog.resolve(currentKind, devDraftMode);
-      const origin = getAssetOrigin(item);
-      $('selectedLabel').innerHTML = '';
-      const txt = document.createTextNode(item.displayName + (editingIndex >= 0 ? ' · Edit ' : ' '));
-      const tag = document.createElement('span');
-      tag.className = `originTag ${origin.cls}`;
-      tag.textContent = origin.label;
-      $('selectedLabel').append(txt, tag);
+      const item = catalog.resolve(currentKind, true);
+      $('selectedLabel').textContent = item.displayName + (editingIndex >= 0 ? ' · Edit' : '');
       $('newItem').classList.toggle('hidden', editingIndex < 0);
       const needsPhoto = !!item.needsPhoto;
       $('photoBox').classList.toggle('hidden', !needsPhoto);
@@ -911,7 +787,7 @@
 
     function selectPreset(kind) {
       if (editingIndex >= 0) resetForm();
-      const item = catalog.resolve(kind, devDraftMode);
+      const item = catalog.resolve(kind, true);
       if (activeCategory !== item.category) {
         activeCategory = item.category;
         renderCategoryTabs();
@@ -959,7 +835,7 @@
     function editItem(index) {
       const d = store.decorations[index]; if (!d) return;
       editingIndex = index;
-      const item = catalog.resolve(d.kind, devDraftMode);
+      const item = catalog.resolve(d.kind, true);
       activeCategory = item.category;
       currentKind = item.id;
       currentPhoto = d.photo || '';
@@ -1006,21 +882,6 @@
     $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-    $('collapseDev').onclick = () => {
-      const collapsed = $('devPill').classList.toggle('collapsed');
-      $('collapseDev').textContent = collapsed ? '⚙ DEV' : '‹ หุบ';
-      $('collapseDev').setAttribute('aria-expanded', String(!collapsed));
-    };
-    $('toggleDevMode').onclick = async () => {
-      devDraftMode = !devDraftMode;
-      $('devPill').classList.toggle('legacyMode', !devDraftMode);
-      $('modeBadge').textContent = devDraftMode ? '★ ของใหม่ 3D (Stage 2)' : 'LEGACY เดิม (Procedural)';
-      $('toggleDevMode').textContent = devDraftMode ? 'เทียบ Legacy' : 'ใช้ของใหม่ 3D';
-      renderGalleryGrid();
-      updateSelectionUI();
-      await rebuild();
-      notify(devDraftMode ? 'สลับกลับมาแสดงโมเดล 3D ของใหม่ (Stage 2)' : 'สลับเป็นโหมด Legacy เดิมเพื่อเปรียบเทียบ');
-    };
 
     $('photo').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
@@ -1041,7 +902,7 @@
     let liveSyncTimer = null;
     async function refreshEditedOrnamentOnTree() {
       if (editingIndex < 0 || !store.decorations[editingIndex]) return;
-      const item = catalog.resolve(currentKind, devDraftMode);
+      const item = catalog.resolve(currentKind, true);
       const nameVal = $('name').value.trim();
       const wishVal = $('wish').value.trim();
       const updated = {
@@ -1107,7 +968,7 @@
 
     async function commitOrnament() {
       if (busy) return false;
-      const item = catalog.resolve(currentKind, devDraftMode);
+      const item = catalog.resolve(currentKind, true);
       if (editingIndex < 0 && store.decorations.length >= MAX_ORNAMENTS) { notify('ต้นไม้เต็ม 50 ชิ้นแล้ว'); return false; }
       if (item.needsPhoto && !currentPhoto) { $('status').textContent = 'เลือกรูปพนักงานก่อนแขวน'; notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
       busy = true; $('add').disabled = true;
@@ -1265,7 +1126,7 @@
       selectPreset(d.kind);
       $('height').value = pos.h; $('angle').value = pos.a;
       $('positionLabel').textContent = '✓ เลือกตำแหน่งแล้ว';
-      const item = catalog.resolve(d.kind, devDraftMode);
+      const item = catalog.resolve(d.kind, true);
       if (item.needsPhoto && !currentPhoto) {
         showPanel(true);
         $('status').textContent = 'เลือกตำแหน่งแล้ว — อัปโหลดรูปแล้วกดแขวน';
@@ -1361,21 +1222,13 @@
       const idx = node?.userData?.idx;
       if (!Number.isInteger(idx)) return;
       const d = store.decorations[idx];
-      const item = catalog.resolve(d.kind, devDraftMode);
-      const origin = getAssetOrigin(item);
+      const item = catalog.resolve(d.kind, true);
       const box = $('info');
       box.replaceChildren();
       const thumbSrc = d.photo || item.thumbnailPath || '';
       if (thumbSrc) {
         const img = document.createElement('img'); img.src = thumbSrc; box.append(img);
       }
-      const badgeEl = document.createElement('div');
-      badgeEl.style.marginBottom = '6px';
-      const tagEl = document.createElement('span');
-      tagEl.className = `originTag ${origin.cls}`;
-      tagEl.textContent = `${origin.label} · ${origin.detail}`;
-      badgeEl.append(tagEl);
-      box.append(badgeEl);
       const title = document.createElement('h2'); title.textContent = d.name || item.displayName; box.append(title);
       const desc = document.createElement('p'); desc.className = 'muted'; desc.textContent = d.wish || item.description || 'Happy holidays!'; box.append(desc);
       const row = document.createElement('div'); row.className = 'row'; row.style.justifyContent = 'center';
@@ -1418,7 +1271,7 @@
         }
         for (let i = 0; i < count; i++) {
           const isPhoto = withPhotos && (i % 5 === 0);
-          const photoTypes = ['elf', 'card', 'photo-circle', 'photo-bauble'];
+          const photoTypes = ['card', 'photo-circle', 'photo-bauble'];
           list.push({
             kind: isPhoto ? photoTypes[i % photoTypes.length] : pool[i % pool.length],
             name: isPhoto ? `Team ${i + 1}` : '',

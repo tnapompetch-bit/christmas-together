@@ -23,20 +23,10 @@ export const LEGACY_KEY_MAP = {
   candy: 'classic-candy-cane',
   star: 'classic-star',
   nompong: 'nompong-reindeer',
+  elf: 'photo-circle',
 };
 
 export const PHOTO_ITEMS = [
-  {
-    id: 'elf',
-    displayName: 'Elf Face',
-    category: 'photo',
-    type: 'photo',
-    needsPhoto: true,
-    member: true,
-    icon: '🧝',
-    description: 'Sculpted holiday elf ornament with your circular portrait.',
-    recommendedScale: 1.15,
-  },
   {
     id: 'card',
     displayName: 'Framed Portrait',
