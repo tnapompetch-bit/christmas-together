@@ -299,7 +299,6 @@
     <div class="actions">
       <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG">📷 บันทึกรูป</button>
       <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks">✦ 3D Gallery</a>
-      <button class="iconBtn textBtn" id="openQR" title="Open unaltered full-resolution QR code">▣ QR</button>
       <button class="iconBtn" id="home" title="มุมเริ่มต้น">⌂</button>
       <button class="iconBtn" id="rotate" title="หมุนอัตโนมัติ">Ⅱ</button>
       <button class="iconBtn" id="full" title="เต็มหน้าจอ">⛶</button>
@@ -381,17 +380,6 @@
   </div>
 
   <div id="info" hidden></div>
-
-  <div id="qrModal" hidden>
-    <div class="qrCard">
-      <h2 style="margin:0 0 4px;font:22px Georgia,serif">NomPong Free Wallpaper QR</h2>
-      <p class="muted" style="margin:0">Unaltered original QR image (`Free wallpaper.png`) with intact quiet zone for reliable scanning.</p>
-      <img id="qrFullImg" src="./assets/local-artwork/original/Free wallpaper.png" alt="NomPong Original QR Code">
-      <div class="row" style="justify-content:center">
-        <button class="primary pill" id="closeQR" style="width:auto;padding:10px 22px">ปิดหน้าต่าง</button>
-      </div>
-    </div>
-  </div>
 
   <div id="notice">กำลังโหลดฉาก 3D และคลังโมเดล…</div>
 
@@ -937,6 +925,13 @@
       $('artUploadBar').classList.toggle('hidden', activeCategory !== 'nompong-artwork');
       $('gallery').replaceChildren();
       const items = catalog.getByCategory(activeCategory);
+      if (!items.length && activeCategory === 'nompong-artwork') {
+        const empty = document.createElement('div');
+        empty.style.cssText = 'grid-column:1/-1;text-align:center;padding:24px 14px;color:#7a6a61;font-size:12px;line-height:1.5;background:#fffdf9;border:1px dashed var(--line);border-radius:12px;';
+        empty.innerHTML = '<b>ยังไม่มีรูป Artwork ในคลัง</b><br>เลือกรูปแบบกรอบด้านบน แล้วกด <b>＋ เพิ่มรูป Artwork</b> เพื่ออัปโหลดรูปภาพของคุณเองได้เลย';
+        $('gallery').append(empty);
+        return;
+      }
       items.forEach((item) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1090,9 +1085,6 @@
     };
     $('close').onclick = () => showPanel(false);
     $('newItem').onclick = () => resetForm();
-    $('openQR').onclick = () => { $('qrModal').hidden = false; };
-    $('closeQR').onclick = () => { $('qrModal').hidden = true; };
-    $('qrModal').onclick = (e) => { if (e.target === $('qrModal')) $('qrModal').hidden = true; };
     $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -1539,11 +1531,6 @@
       const title = document.createElement('h2'); title.textContent = d.name || item.displayName; box.append(title);
       const desc = document.createElement('p'); desc.className = 'muted'; desc.textContent = d.wish || item.description || 'Happy holidays!'; box.append(desc);
       const row = document.createElement('div'); row.className = 'row'; row.style.justifyContent = 'center';
-      if (item.isQR) {
-        const qrBtn = document.createElement('button'); qrBtn.className = 'primary pill'; qrBtn.style.width = 'auto'; qrBtn.style.margin = '0';
-        qrBtn.textContent = '▣ เปิด QR ขนาดเต็มเพื่อสแกน'; qrBtn.onclick = () => { $('qrModal').hidden = false; };
-        row.append(qrBtn);
-      }
       const editBtn = document.createElement('button'); editBtn.className = 'subtle pill'; editBtn.textContent = 'แก้ไข / หมุน'; editBtn.onclick = () => editItem(idx);
       const delBtn = document.createElement('button'); delBtn.className = 'subtle pill'; delBtn.textContent = 'ลบ';
       delBtn.onclick = async () => { store.decorations.splice(idx, 1); await rebuild(); persist(); box.hidden = true; };

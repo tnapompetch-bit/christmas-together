@@ -11,7 +11,7 @@
 export const CATEGORIES = [
   { id: 'classic', label: 'Classic Christmas', short: 'Classic' },
   { id: 'nompong-3d', label: 'NomPong 3D', short: 'NomPong 3D' },
-  { id: 'nompong-artwork', label: 'NomPong Artwork', short: 'Artwork & QR' },
+  { id: 'nompong-artwork', label: 'Custom Artwork', short: 'Artwork' },
   { id: 'photo', label: 'Photo Ornaments', short: 'Photos' },
 ];
 
@@ -62,74 +62,9 @@ export const PHOTO_ITEMS = [
   },
 ];
 
-export const ARTWORK_ITEMS = [
-  {
-    id: 'art-acrylic-reindeer',
-    displayName: 'Acrylic Charm · Reindeer',
-    category: 'nompong-artwork',
-    type: 'artwork',
-    style: 'acrylic',
-    artworkPath: './assets/local-artwork/original/nompong_raindeer 1.webp',
-    thumbnailPath: './assets/local-artwork/original/nompong_raindeer 1.webp',
-    needsPhoto: false,
-    member: false,
-    recommendedScale: 1.12,
-    description: 'Beveled 3D clear acrylic charm using exact unmodified Reindeer illustration.',
-  },
-  {
-    id: 'art-pendant-santa',
-    displayName: 'Illustrated Pendant · Santa',
-    category: 'nompong-artwork',
-    type: 'artwork',
-    style: 'pendant',
-    artworkPath: './assets/local-artwork/original/nompong_santa 1.webp',
-    thumbnailPath: './assets/local-artwork/original/nompong_santa 1.webp',
-    needsPhoto: false,
-    member: false,
-    recommendedScale: 1.12,
-    description: 'Gold-rimmed illustrated pendant using exact original Santa illustration.',
-  },
-  {
-    id: 'art-frame-fat',
-    displayName: 'Framed Artwork · Fat Santa',
-    category: 'nompong-artwork',
-    type: 'artwork',
-    style: 'framed',
-    artworkPath: './assets/local-artwork/original/nompong_fat 1.webp',
-    thumbnailPath: './assets/local-artwork/original/nompong_fat 1.webp',
-    needsPhoto: false,
-    member: false,
-    recommendedScale: 1.15,
-    description: 'Gallery-framed original NomPong Fat Santa illustration.',
-  },
-  {
-    id: 'art-sticker-christmas',
-    displayName: 'Sticker Ornament · Trio',
-    category: 'nompong-artwork',
-    type: 'artwork',
-    style: 'sticker',
-    artworkPath: './assets/local-artwork/cropped/nompong-love.png',
-    thumbnailPath: './assets/local-artwork/cropped/nompong-love.png',
-    needsPhoto: false,
-    member: false,
-    recommendedScale: 1.10,
-    description: 'Glossy laminated original illustration ornament.',
-  },
-  {
-    id: 'art-qr-card',
-    displayName: 'NomPong QR Card',
-    category: 'nompong-artwork',
-    type: 'artwork',
-    style: 'qr',
-    artworkPath: './assets/local-artwork/original/Free wallpaper.png',
-    thumbnailPath: './assets/local-artwork/original/Free wallpaper.png',
-    needsPhoto: false,
-    member: false,
-    isQR: true,
-    recommendedScale: 1.15,
-    description: 'Exact unmodified Free wallpaper.png QR card with flat full-res scanner view.',
-  },
-];
+// Built-in local-only artwork presets were removed so public builds have zero broken thumbnails.
+// Users can upload their own custom PNG/WebP/JPG artwork directly in the Artwork tab.
+export const ARTWORK_ITEMS = [];
 
 const CUSTOM_ART_STORAGE_KEY = 'christmas-custom-artworks-v1';
 
