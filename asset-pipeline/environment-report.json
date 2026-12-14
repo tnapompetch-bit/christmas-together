@@ -1,0 +1,12 @@
+{
+  "os": "Windows-11-10.0.26100-SP0",
+  "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+  "node": "v24.15.0",
+  "npm": "11.12.1",
+  "git": "git version 2.54.0.windows.1",
+  "repo_root": "C:\\Users\\Tanakrit\\.gemini\\antigravity\\scratch\\christmas-together",
+  "benchmark_root": "C:\\Users\\Tanakrit\\Downloads\\christmas-asset-benchmark\\christmas-asset-benchmark",
+  "benchmark_exists": true,
+  "blender_exe": "D:\\tools\\blender-4.3.2-windows-x64\\blender.exe",
+  "blender_version": "Blender 4.3.2 | Python 3.11.9\nBlender 4.3.2 (hash 32f5fdce0a0a built 2024-12-17 03:35:23)\n\nBlender quit"
+}

@@ -1,0 +1,748 @@
+{
+  "schemaVersion": "2.0.0",
+  "stage": "Stage 2 \u2014 Blender 4.3 Asset Pipeline (Draft pending human visual approval)",
+  "hangingAnchorStandard": "Three.js Y-up, origin (0,0,0) at top of hanging loop, geometry hangs below Y <= 0, forward faces +Z.",
+  "assetCount": 19,
+  "assets": [
+    {
+      "id": "classic-bauble",
+      "displayName": "Premium Bauble",
+      "category": "classic",
+      "legacyKey": "ball",
+      "sourceReference": "Stage 1 ribbed bauble draft + museum molded glass references",
+      "sourceBlend": "asset-pipeline/blend/classic-bauble.blend",
+      "glbPath": "./assets/models/classic-bauble.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-bauble.png",
+      "triangles": 12744,
+      "meshCount": 2,
+      "materials": 2,
+      "textureDimensions": [
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ],
+      "fileSizeBytes": 676552,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.4695,
+          -1.22,
+          -0.4695
+        ],
+        "boundsMax": [
+          0.4695,
+          0,
+          0.4695
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Refined in Blender 4.3: welded UV seam normals, 1024px gilded PBR Albedo/ORM/Bump maps, bottom brass finial."
+    },
+    {
+      "id": "classic-bell",
+      "displayName": "Golden Bell",
+      "category": "classic",
+      "legacyKey": "bell",
+      "sourceReference": "Classic embossed holiday sleigh/church bell direction",
+      "sourceBlend": "asset-pipeline/blend/classic-bell.blend",
+      "glbPath": "./assets/models/classic-bell.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-bell.png",
+      "triangles": 7776,
+      "meshCount": 9,
+      "materials": 3,
+      "textureDimensions": null,
+      "fileSizeBytes": 181820,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5878,
+          -1.2592,
+          -0.5878
+        ],
+        "boundsMax": [
+          0.5878,
+          0,
+          0.5878
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Lathed flared brass bell with scalloped filigree rim, internal clapper, red velvet bow, and top loop."
+    },
+    {
+      "id": "classic-gift",
+      "displayName": "Gift Box",
+      "category": "classic",
+      "legacyKey": "gift",
+      "sourceReference": "Classic ribbon-wrapped holiday gift box direction",
+      "sourceBlend": "asset-pipeline/blend/classic-gift.blend",
+      "glbPath": "./assets/models/classic-gift.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-gift.png",
+      "triangles": 6556,
+      "meshCount": 8,
+      "materials": 2,
+      "textureDimensions": null,
+      "fileSizeBytes": 171940,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.4599,
+          -1.1792,
+          -0.4599
+        ],
+        "boundsMax": [
+          0.4599,
+          0,
+          0.4599
+        ],
+        "valid": true
+      },
+      "recommendedScale": 0.95,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Beveled glossy gift box with separate lid overhang, crossed satin gold ribbons, multi-loop bow, and brass loop."
+    },
+    {
+      "id": "classic-snowflake",
+      "displayName": "Snowflake",
+      "category": "classic",
+      "legacyKey": "snow",
+      "sourceReference": "Six-fold crystalline winter snowflake ornament",
+      "sourceBlend": "asset-pipeline/blend/classic-snowflake.blend",
+      "glbPath": "./assets/models/classic-snowflake.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-snowflake.png",
+      "triangles": 4836,
+      "meshCount": 3,
+      "materials": 2,
+      "textureDimensions": null,
+      "fileSizeBytes": 149292,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5344,
+          -1.2992,
+          -0.0555
+        ],
+        "boundsMax": [
+          0.5344,
+          0,
+          0.0555
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.05,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Six-fold symmetrical faceted crystal snowflake with layered branches, central ice jewel, and hanging loop."
+    },
+    {
+      "id": "classic-gingerbread",
+      "displayName": "Gingerbread",
+      "category": "classic",
+      "legacyKey": null,
+      "sourceReference": "Classic frosted gingerbread cookie ornament",
+      "sourceBlend": "asset-pipeline/blend/classic-gingerbread.blend",
+      "glbPath": "./assets/models/classic-gingerbread.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-gingerbread.png",
+      "triangles": 21338,
+      "meshCount": 29,
+      "materials": 6,
+      "textureDimensions": null,
+      "fileSizeBytes": 521192,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5007,
+          -1.2592,
+          -0.1337
+        ],
+        "boundsMax": [
+          0.5007,
+          0,
+          0.1337
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Sculpted beveled cookie silhouette with raised royal icing trim, gumdrop buttons, bow tie, and smile."
+    },
+    {
+      "id": "classic-candy-cane",
+      "displayName": "Candy Cane",
+      "category": "classic",
+      "legacyKey": "candy",
+      "sourceReference": "Classic swirled peppermint candy cane ornament",
+      "sourceBlend": "asset-pipeline/blend/classic-candy-cane.blend",
+      "glbPath": "./assets/models/classic-candy-cane.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-candy-cane.png",
+      "triangles": 5204,
+      "meshCount": 4,
+      "materials": 3,
+      "textureDimensions": [
+        [
+          512,
+          512
+        ]
+      ],
+      "fileSizeBytes": 147464,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.3522,
+          -1.2992,
+          -0.1199
+        ],
+        "boundsMax": [
+          0.3522,
+          0,
+          0.1199
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.05,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Smooth curved cane with UV-mapped glossy peppermint spiral stripes, festive holly bow, and brass loop."
+    },
+    {
+      "id": "classic-star",
+      "displayName": "Golden Star",
+      "category": "classic",
+      "legacyKey": "star",
+      "sourceReference": "Faceted five-pointed dimensional holiday star",
+      "sourceBlend": "asset-pipeline/blend/classic-star.blend",
+      "glbPath": "./assets/models/classic-star.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-star.png",
+      "triangles": 2928,
+      "meshCount": 7,
+      "materials": 2,
+      "textureDimensions": null,
+      "fileSizeBytes": 85872,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.6204,
+          -1.2592,
+          -0.2534
+        ],
+        "boundsMax": [
+          0.6204,
+          0,
+          0.2534
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Sharp faceted 3D five-point gold star with beveled ridges, recessed center filigree gem, and hanging loop."
+    },
+    {
+      "id": "classic-stocking",
+      "displayName": "Christmas Stocking",
+      "category": "classic",
+      "legacyKey": null,
+      "sourceReference": "Classic knit holiday stocking with plush cuff",
+      "sourceBlend": "asset-pipeline/blend/classic-stocking.blend",
+      "glbPath": "./assets/models/classic-stocking.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-stocking.png",
+      "triangles": 8886,
+      "meshCount": 9,
+      "materials": 4,
+      "textureDimensions": null,
+      "fileSizeBytes": 193180,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.3582,
+          -1.2792,
+          -0.2101
+        ],
+        "boundsMax": [
+          0.3582,
+          0,
+          0.2101
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Curved organic stocking with sculpted fluffy fleece cuff, heel/toe patches, candy peek-out, and loop."
+    },
+    {
+      "id": "classic-nutcracker",
+      "displayName": "Nutcracker",
+      "category": "classic",
+      "legacyKey": null,
+      "sourceReference": "Classic painted wooden soldier nutcracker ornament",
+      "sourceBlend": "asset-pipeline/blend/classic-nutcracker.blend",
+      "glbPath": "./assets/models/classic-nutcracker.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-nutcracker.png",
+      "triangles": 13240,
+      "meshCount": 36,
+      "materials": 7,
+      "textureDimensions": null,
+      "fileSizeBytes": 343924,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.2408,
+          -1.3192,
+          -0.217
+        ],
+        "boundsMax": [
+          0.2408,
+          0,
+          0.217
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.12,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Miniature toy soldier with tall shako hat, sculpted beard/mustache, gold-braided tunic, boots, and loop."
+    },
+    {
+      "id": "classic-snow-globe",
+      "displayName": "Snow Globe",
+      "category": "classic",
+      "legacyKey": null,
+      "sourceReference": "Miniature holiday glass snow globe ornament",
+      "sourceBlend": "asset-pipeline/blend/classic-snow-globe.blend",
+      "glbPath": "./assets/models/classic-snow-globe.glb",
+      "thumbnailPath": "./assets/thumbnails/classic-snow-globe.png",
+      "triangles": 5672,
+      "meshCount": 18,
+      "materials": 6,
+      "textureDimensions": null,
+      "fileSizeBytes": 156456,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.4553,
+          -1.2592,
+          -0.4553
+        ],
+        "boundsMax": [
+          0.4553,
+          0,
+          0.4553
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.0,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Clear refractive glass dome enclosing miniature evergreen tree and snow base atop decorative gold pedestal."
+    },
+    {
+      "id": "nompong-reindeer",
+      "displayName": "NomPong Reindeer",
+      "category": "nompong-3d",
+      "legacyKey": "nompong",
+      "sourceReference": "references/original/nompong_raindeer 1.webp",
+      "sourceBlend": "asset-pipeline/blend/nompong-reindeer.blend",
+      "glbPath": "./assets/models/nompong-reindeer.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-reindeer.png",
+      "triangles": 35216,
+      "meshCount": 24,
+      "materials": 16,
+      "textureDimensions": null,
+      "fileSizeBytes": 755840,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.4706,
+          -1.24,
+          -0.388
+        ],
+        "boundsMax": [
+          0.4706,
+          -0.0,
+          0.3811
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.15,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Flagship sculpted NomPong Reindeer; side/rear views conservatively reconstructed from front reference."
+    },
+    {
+      "id": "nompong-original",
+      "displayName": "NomPong Original",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-original.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-original.blend",
+      "glbPath": "./assets/models/nompong-original.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-original.png",
+      "triangles": 17196,
+      "meshCount": 11,
+      "materials": 8,
+      "textureDimensions": null,
+      "fileSizeBytes": 350660,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.6015,
+          -1.2592,
+          -0.4479
+        ],
+        "boundsMax": [
+          0.6015,
+          0,
+          0.4383
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.1,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Seated bare NomPong with sculpted fur clumps, white oval nose, floppy taupe ears, and red tongue."
+    },
+    {
+      "id": "nompong-santa-hat",
+      "displayName": "NomPong Santa Hat",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-santa-hat.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-santa-hat.blend",
+      "glbPath": "./assets/models/nompong-santa-hat.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-santa-hat.png",
+      "triangles": 23826,
+      "meshCount": 18,
+      "materials": 12,
+      "textureDimensions": null,
+      "fileSizeBytes": 492144,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5144,
+          -1.22,
+          -0.3434
+        ],
+        "boundsMax": [
+          0.4975,
+          -0.0,
+          0.336
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.12,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Seated NomPong wearing plush red Santa hat with cream fleece brim, pom-pom, and holly sprig."
+    },
+    {
+      "id": "nompong-fat-santa",
+      "displayName": "NomPong Fat Santa",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-fat-santa.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-fat-santa.blend",
+      "glbPath": "./assets/models/nompong-fat-santa.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-fat-santa.png",
+      "triangles": 24386,
+      "meshCount": 21,
+      "materials": 13,
+      "textureDimensions": null,
+      "fileSizeBytes": 505740,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.4909,
+          -1.22,
+          -0.3248
+        ],
+        "boundsMax": [
+          0.4755,
+          0,
+          0.3232
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.16,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Chubby NomPong Fat Santa preserving oversized exposed belly, red jacket, brown belt with gold buckle, and Santa hat."
+    },
+    {
+      "id": "nompong-sleeping",
+      "displayName": "NomPong Sleeping",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-sleeping.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-sleeping.blend",
+      "glbPath": "./assets/models/nompong-sleeping.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-sleeping.png",
+      "triangles": 18794,
+      "meshCount": 13,
+      "materials": 10,
+      "textureDimensions": null,
+      "fileSizeBytes": 382220,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5957,
+          -1.04,
+          -0.5231
+        ],
+        "boundsMax": [
+          0.5957,
+          -0.0,
+          0.5182
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.08,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Lying sleepy NomPong with resting paws, closed crescent eyes, and red Santa hat."
+    },
+    {
+      "id": "nompong-greeting",
+      "displayName": "NomPong Greeting",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-greeting.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-greeting.blend",
+      "glbPath": "./assets/models/nompong-greeting.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-greeting.png",
+      "triangles": 16252,
+      "meshCount": 13,
+      "materials": 8,
+      "textureDimensions": null,
+      "fileSizeBytes": 329380,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5869,
+          -1.2592,
+          -0.4349
+        ],
+        "boundsMax": [
+          0.5869,
+          0,
+          0.4294
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.12,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Seated NomPong happily waving one raised cream paw with cheerful expression."
+    },
+    {
+      "id": "nompong-gift",
+      "displayName": "NomPong Gift",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-gift.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-gift.blend",
+      "glbPath": "./assets/models/nompong-gift.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-gift.png",
+      "triangles": 15020,
+      "meshCount": 16,
+      "materials": 10,
+      "textureDimensions": null,
+      "fileSizeBytes": 322132,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.7341,
+          -1.1592,
+          -0.5115
+        ],
+        "boundsMax": [
+          0.7341,
+          0,
+          0.5115
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.1,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Playful reclining NomPong resting paws on a red Christmas gift box with golden bow."
+    },
+    {
+      "id": "nompong-star",
+      "displayName": "NomPong Star",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-star.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-star.blend",
+      "glbPath": "./assets/models/nompong-star.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-star.png",
+      "triangles": 15602,
+      "meshCount": 12,
+      "materials": 9,
+      "textureDimensions": null,
+      "fileSizeBytes": 323036,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5563,
+          -1.2992,
+          -0.3884
+        ],
+        "boundsMax": [
+          0.5563,
+          0,
+          0.3801
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.14,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Standing NomPong reaching up with both paws holding a glowing golden Christmas star."
+    },
+    {
+      "id": "nompong-love",
+      "displayName": "NomPong Love",
+      "category": "nompong-3d",
+      "legacyKey": null,
+      "sourceReference": "references/cropped/nompong-love.png",
+      "sourceBlend": "asset-pipeline/blend/nompong-love.blend",
+      "glbPath": "./assets/models/nompong-love.glb",
+      "thumbnailPath": "./assets/thumbnails/nompong-love.png",
+      "triangles": 20048,
+      "meshCount": 13,
+      "materials": 10,
+      "textureDimensions": null,
+      "fileSizeBytes": 428868,
+      "hangingAnchor": {
+        "coordinateSystem": "Three.js Y-up",
+        "anchorPoint": [
+          0,
+          0,
+          0
+        ],
+        "boundsMin": [
+          -0.5707,
+          -1.2592,
+          -0.4229
+        ],
+        "boundsMax": [
+          0.5707,
+          0,
+          0.4176
+        ],
+        "valid": true
+      },
+      "recommendedScale": 1.12,
+      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
+      "productionReadiness": "DRAFT",
+      "knownLimitations": "Seated NomPong hugging a plump red heart with visible sculpted taupe paw-pad details on hind feet."
+    }
+  ]
+}

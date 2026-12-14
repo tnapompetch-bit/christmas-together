@@ -1,0 +1,17 @@
+# Local-only private/unapproved reference images and artwork
+asset-pipeline/source-references/
+assets/local-artwork/
+
+# Large temporary renders and heavy Blender source binaries (reproducible via asset-pipeline/scripts/)
+asset-pipeline/renders/
+asset-pipeline/blend/*.blend
+asset-pipeline/blend/*.blend1
+asset-pipeline/blend/*.blend2
+*.blend1
+
+# Python / OS / Editor
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/

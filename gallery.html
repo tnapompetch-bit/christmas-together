@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Christmas Together — 3D Asset Gallery & Benchmark</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --bg: #11241e;
+      --panel: #173129ee;
+      --card: #1d3b32;
+      --ink: #f4ead8;
+      --muted: #b7c6bd;
+      --gold: #e4ba64;
+      --accent: #3d7d5e;
+      --line: rgba(244, 234, 216, 0.14);
+    }
+    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.45 Inter, system-ui, sans-serif; overflow: hidden; }
+    .layout { display: grid; grid-template-columns: 360px 1fr; height: 100%; }
+    aside { background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; overflow: hidden; }
+    .head { padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
+    .head h1 { margin: 0; font: 20px/1.15 Georgia, serif; color: var(--gold); }
+    .head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .tabs button { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 12px; cursor: pointer; }
+    .tabs button.active { background: var(--gold); color: #1d201c; border-color: var(--gold); font-weight: 700; }
+    .grid { flex: 1; overflow: auto; padding: 12px 14px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-content: start; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px; cursor: pointer; text-align: center; transition: transform .12s, border-color .12s; }
+    .card:hover { transform: translateY(-2px); border-color: rgba(228,186,100,.55); }
+    .card.active { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(228,186,100,.28); }
+    .card img { width: 100%; height: 104px; object-fit: contain; display: block; background: radial-gradient(circle, rgba(255,255,255,.07), transparent 72%); border-radius: 10px; }
+    .card b { display: block; font-size: 12px; margin-top: 6px; color: var(--ink); }
+    .card small { font-size: 10px; color: var(--muted); }
+    .stage { position: relative; height: 100%; overflow: hidden; }
+    #canvasHost { position: absolute; inset: 0; }
+    .toolbar { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; pointer-events: none; z-index: 4; }
+    .toolbar > * { pointer-events: auto; }
+    .pillRow { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { background: #f4ead8; color: #1c241f; border: 0; border-radius: 999px; padding: 9px 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn.secondary { background: rgba(23,49,41,.88); color: var(--ink); border: 1px solid var(--line); }
+    .btn.active { background: var(--gold); color: #1c241f; }
+    .meta { position: absolute; bottom: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 12px; align-items: flex-end; pointer-events: none; z-index: 4; flex-wrap: wrap; }
+    .box { pointer-events: auto; background: rgba(20, 42, 35, 0.92); backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 12px; font-variant-numeric: tabular-nums; max-width: 440px; }
+    .box h2 { margin: 0 0 4px; font: 16px Georgia, serif; color: var(--gold); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; background: rgba(228,186,100,.18); color: var(--gold); margin-bottom: 6px; }
+    .kv { color: var(--muted); white-space: pre-line; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; grid-template-rows: 46% 54%; } aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+  </style>
+  <script type="importmap">{
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }</script>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="head">
+        <h1>3D Asset Gallery</h1>
+        <p id="summaryText">Loading manifest.json…</p>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="active" data-cat="all">All GLBs</button>
+        <button data-cat="nompong-3d">NomPong 3D</button>
+        <button data-cat="classic">Classic Christmas</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </aside>
+    <main class="stage">
+      <div id="canvasHost"></div>
+      <div class="toolbar">
+        <div class="pillRow">
+          <a class="btn secondary" href="./index.html" style="text-decoration:none">← Back to Tree App</a>
+          <button class="btn active" id="mode1">1 Model</button>
+          <button class="btn secondary" id="mode50">50 Clones Benchmark</button>
+          <button class="btn secondary" id="toggleAnchor">Anchor Axis: ON</button>
+        </div>
+        <div class="pillRow">
+          <button class="btn secondary" id="exportMetrics">Export Metrics JSON</button>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="box" id="assetBox">
+          <span class="badge" id="assetStatus">DRAFT</span>
+          <h2 id="assetTitle">Select a model</h2>
+          <div class="kv" id="assetMeta">Loading actual GLB…</div>
+        </div>
+        <div class="box" id="perfBox">
+          <div class="kv" id="perfMeta">Measuring WebGL performance…</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { AssetManager } from './js/assetManager.js';
+
+    const $ = (id) => document.getElementById(id);
+    const manager = new AssetManager();
+    const host = $('canvasHost');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setClearColor(0x142923);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.24;
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(room, 0.04).texture;
+    room.dispose();
+    pmrem.dispose();
+
+    const camera = new THREE.PerspectiveCamera(40, host.clientWidth / host.clientHeight, 0.05, 100);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.9;
+
+    scene.add(new THREE.HemisphereLight(0xffeed8, 0x899aa6, 1.4));
+    const key = new THREE.DirectionalLight(0xffe1b5, 2.3);
+    key.position.set(3, 6, 4);
+    scene.add(key);
+
+    const container = new THREE.Group();
+    scene.add(container);
+
+    // Visual anchor indicator at local (0,0,0) = exact top of hanging loop
+    const anchorGroup = new THREE.Group();
+    anchorGroup.add(new THREE.AxesHelper(0.35));
+    const anchorDot = new THREE.Mesh(
+      new THREE.SphereGeometry(0.025, 14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xffd166 })
+    );
+    anchorGroup.add(anchorDot);
+    scene.add(anchorGroup);
+
+    let manifest = null;
+    let currentAsset = null;
+    let cloneMode = 1;
+    let activeCat = 'all';
+    let showAnchor = true;
+
+    let frameTimes = [];
+    let lastNow = performance.now();
+    let sampleWindowStart = lastNow;
+    let latestMetrics = null;
+    let metricSamples = [];
+
+    function renderGrid() {
+      const list = (manifest?.assets || []).filter((a) => activeCat === 'all' || a.category === activeCat);
+      $('grid').replaceChildren();
+      list.forEach((a) => {
+        const card = document.createElement('div');
+        card.className = 'card' + (currentAsset?.id === a.id ? ' active' : '');
+        const img = document.createElement('img');
+        img.src = a.thumbnailPath || '';
+        img.alt = a.displayName;
+        const b = document.createElement('b');
+        b.textContent = a.displayName;
+        const sm = document.createElement('small');
+        sm.textContent = `${a.triangles.toLocaleString()} tris · ${(a.fileSizeBytes / 1024).toFixed(0)} KB`;
+        card.append(img, b, sm);
+        card.onclick = () => selectAsset(a);
+        $('grid').append(card);
+      });
+    }
+
+    async function populateScene() {
+      if (!currentAsset) return;
+      container.clear();
+      const t0 = performance.now();
+      const entry = await manager.loadGLB(currentAsset.glbPath);
+      const loadMs = +(performance.now() - t0).toFixed(1);
+
+      for (let i = 0; i < cloneMode; i++) {
+        const inst = await manager.createInstance(currentAsset.glbPath, { scale: 1.0 });
+        if (cloneMode === 1) {
+          inst.position.set(0, 0.58, 0);
+        } else {
+          const col = i % 10;
+          const row = Math.floor(i / 10);
+          inst.position.set((col - 4.5) * 1.18, (2 - row) * 1.38 + 0.55, 0);
+        }
+        container.add(inst);
+      }
+
+      anchorGroup.visible = showAnchor && cloneMode === 1;
+      anchorGroup.position.set(0, 0.58, 0);
+
+      if (cloneMode === 1) {
+        camera.position.set(0.65, 0.15, 2.75);
+        controls.target.set(0, 0, 0);
+      } else {
+        camera.position.set(0, 0.8, 18.5);
+        controls.target.set(0, 0, 0);
+      }
+      controls.update();
+
+      $('assetStatus').textContent = `${currentAsset.productionReadiness} · ${currentAsset.visualReviewStatus}`;
+      $('assetTitle').textContent = currentAsset.displayName;
+      $('assetMeta').textContent =
+        `ID: ${currentAsset.id} · Category: ${currentAsset.category}\n` +
+        `Triangles: ${currentAsset.triangles.toLocaleString()} · Materials: ${currentAsset.materials} · GLB: ${(currentAsset.fileSizeBytes / 1024).toFixed(1)} KB\n` +
+        `Hanging Anchor Y: ${currentAsset.hangingAnchor.boundsMax[1]} (valid=${currentAsset.hangingAnchor.valid}) · Load: ${loadMs} ms\n` +
+        `Source: ${currentAsset.sourceReference}`;
+
+      frameTimes = [];
+      metricSamples = [];
+      sampleWindowStart = performance.now();
+    }
+
+    async function selectAsset(asset) {
+      currentAsset = asset;
+      renderGrid();
+      await populateScene();
+    }
+
+    $('tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-cat]');
+      if (!btn) return;
+      activeCat = btn.dataset.cat;
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b === btn));
+      renderGrid();
+    });
+
+    $('mode1').onclick = () => {
+      cloneMode = 1;
+      $('mode1').className = 'btn active';
+      $('mode50').className = 'btn secondary';
+      populateScene();
+    };
+    $('mode50').onclick = () => {
+      cloneMode = 50;
+      $('mode50').className = 'btn active';
+      $('mode1').className = 'btn secondary';
+      populateScene();
+    };
+    $('toggleAnchor').onclick = () => {
+      showAnchor = !showAnchor;
+      $('toggleAnchor').textContent = `Anchor Axis: ${showAnchor ? 'ON' : 'OFF'}`;
+      anchorGroup.visible = showAnchor && cloneMode === 1;
+    };
+    $('exportMetrics').onclick = () => {
+      if (!latestMetrics) return;
+      const blob = new Blob([JSON.stringify({ asset: currentAsset?.id, latest: latestMetrics, samples: metricSamples }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gallery-benchmark-${currentAsset?.id || 'asset'}-${cloneMode}x.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    });
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = now - lastNow;
+      lastNow = now;
+      if (dt > 0 && dt < 500) frameTimes.push(dt);
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (now - sampleWindowStart >= 1500 && frameTimes.length > 5) {
+        const sorted = [...frameTimes].sort((a, b) => a - b);
+        const medianMs = sorted[Math.floor(sorted.length * 0.5)];
+        const p95Ms = sorted[Math.floor(sorted.length * 0.95)];
+        const medianFps = +(1000 / medianMs).toFixed(1);
+        const lowP5Fps = +(1000 / p95Ms).toFixed(1);
+        latestMetrics = {
+          assetId: currentAsset?.id,
+          instances: cloneMode,
+          medianFps,
+          lowP5Fps,
+          medianFrameMs: +medianMs.toFixed(2),
+          drawCalls: renderer.info.render.calls,
+          triangles: renderer.info.render.triangles,
+          geometries: renderer.info.memory.geometries,
+          textures: renderer.info.memory.textures,
+          jsHeapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(1) : null,
+        };
+        metricSamples.push(latestMetrics);
+        if (metricSamples.length > 40) metricSamples.shift();
+        $('perfMeta').textContent =
+          `${cloneMode}× ${currentAsset?.displayName || ''} · Median ${medianFps} FPS (5th pct ${lowP5Fps} FPS)\n` +
+          `Frame ${latestMetrics.medianFrameMs} ms · ${latestMetrics.drawCalls} draw calls · ${latestMetrics.triangles.toLocaleString()} tris\n` +
+          `GPU buffers: ${latestMetrics.geometries} geos · ${latestMetrics.textures} textures` +
+          (latestMetrics.jsHeapMB !== null ? ` · JS Heap ${latestMetrics.jsHeapMB} MB` : '');
+        frameTimes = [];
+        sampleWindowStart = now;
+      }
+    }
+
+    (async () => {
+      const res = await fetch('./assets/manifest.json', { cache: 'no-store' });
+      manifest = await res.json();
+      $('summaryText').textContent = `${manifest.assetCount} Blender 4.3 GLB assets · Y-up Hanging Anchor Standard`;
+      renderGrid();
+      const flagship = manifest.assets.find((a) => a.id === 'nompong-reindeer') || manifest.assets[0];
+      if (flagship) await selectAsset(flagship);
+      window.__GALLERY_API__ = {
+        getMetrics: () => latestMetrics,
+        setMode: async (n) => { cloneMode = n; await populateScene(); },
+        selectById: async (id) => {
+          const a = manifest.assets.find((x) => x.id === id);
+          if (a) await selectAsset(a);
+        },
+        getAssetIds: () => manifest.assets.map((x) => x.id),
+      };
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
