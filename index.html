@@ -78,7 +78,23 @@
       .gallery { grid-template-columns:repeat(2,1fr); }
       #people { grid-template-columns:1fr; }
     }
-  #placementBar{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 24px));padding:16px;background:#fffaf4f5;border-radius:22px;box-shadow:0 12px 50px #46301d33;z-index:16;text-align:center}#placementBar[hidden]{display:none}#placementBar .row{justify-content:center;margin-top:10px}#placementBar button:disabled{opacity:.4;cursor:not-allowed}#world.placing canvas{cursor:crosshair}#pickPosition{width:100%;margin-top:12px;background:#e7f0e8;color:#244b38;border:1px solid #a9c7b0;padding:12px}#positionLabel{margin-top:6px;font-size:12px;color:#426b52}</style>
+  #placementBar{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 24px));padding:16px;background:#fffaf4f5;border-radius:22px;box-shadow:0 12px 50px #46301d33;z-index:16;text-align:center}#placementBar[hidden]{display:none}#placementBar .row{justify-content:center;margin-top:10px}#placementBar button:disabled{opacity:.4;cursor:not-allowed}#world.placing canvas{cursor:crosshair}#pickPosition{width:100%;margin-top:12px;background:#e7f0e8;color:#244b38;border:1px solid #a9c7b0;padding:12px}#positionLabel{margin-top:6px;font-size:12px;color:#426b52} 
+#panel{right:12px;top:76px;bottom:76px;width:310px;padding:14px;border-radius:18px;background:#fffaf4f5}
+#panel h2{font-size:23px;margin:4px 0}#panel .section{padding:10px;margin-top:10px;border-radius:14px}
+#panel .sectionTitle{font-size:10px;margin-bottom:6px}#panel .close{width:32px;height:32px}
+#panel .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#panel .preset{padding:5px 3px 8px;min-height:94px;border-radius:11px;cursor:grab;touch-action:none;user-select:none;overflow:hidden;gap:2px}
+#panel .preset img{width:100%;height:70px;object-fit:contain;pointer-events:none}
+#panel .preset b{font-size:11px;pointer-events:none}#panel .preset:active{cursor:grabbing}
+#panel details{margin-top:10px;border:1px solid var(--line);border-radius:13px;padding:10px;background:white}
+#panel summary{cursor:pointer;font-size:12px;font-weight:700;color:#385d46}
+#panel .compactLabel{margin:6px 0}#panel .primary{padding:11px;margin-top:7px}#panel #pickPosition{margin-top:6px}
+#dragGhost{position:fixed;z-index:99;pointer-events:none;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:18px;background:#fffaf4dd;box-shadow:0 6px 30px #0003;object-fit:contain}
+#dragGhost[hidden],#toast[hidden]{display:none}#toast{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:98;background:#264c3a;color:white;padding:12px 18px;border-radius:30px;max-width:90%;text-align:center;box-shadow:0 6px 30px #0002}
+#notice:empty{display:none}#panel.dragging{pointer-events:none;opacity:.38}#world.dragging canvas{cursor:grabbing}
+#panel #status{min-height:18px;margin:6px 0;font-size:11px}#panel .previewCircle{width:42px;height:42px}
+@media(max-width:780px){#panel{top:68px;bottom:70px;right:8px;width:min(260px,70vw);padding:10px}#panel .preset img{height:60px}#panel .preset{min-height:80px}#panel.dragging{transform:translateX(110%);opacity:0}.brand small{letter-spacing:1px;font-size:8px}#toast{top:72px}#panel h2{font-size:20px}}
+</style>
   <script type="importmap">{
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -103,71 +119,29 @@
       <div><b id="decorTotal">0</b><small>ORNAMENTS / 50</small></div>
     </div>
     <div class="hint">ลากเพื่อหมุน · Scroll เพื่อซูม · คลิกของตกแต่งเพื่อดูรายละเอียด</div>
-    <button class="cta pill" id="open">＋ เพิ่ม Ornament</button>
+    <button class="cta pill" id="open" aria-controls="panel" aria-expanded="false">☰ Ornament Library</button>
   </footer>
 
   <section id="panel" hidden>
-    <button class="close pill" id="close">×</button>
-    <h2>Decorate the tree.</h2>
-    <p>เลือก ornament ได้หลายแบบ, รองรับได้สูงสุด 50 ชิ้น และกำหนดรูป CTO บนยอดดาวได้</p>
-
-    <div class="section">
-      <div class="sectionTitle">Ornament Presets</div>
-      <div class="gallery" id="gallery"></div>
-      <div class="muted" style="margin-top:10px">รองรับ ornaments สูงสุด 50 ชิ้น · ขนาด photo ornaments ถูกขยายให้เด่นขึ้น</div>
-    </div>
-
-    <div class="section">
-      <div class="sectionTitle">Top Star / CTO</div>
-      <label class="uploadBox">อัปโหลดรูป CTO สำหรับยอดดาว<input id="ctoPhoto" type="file" accept="image/*" hidden></label>
-      <div class="previewRow">
-        <img id="ctoPreview" class="previewCircle hidden" alt="CTO preview">
-        <div class="muted">เมื่ออัปโหลดแล้ว รูปจะไปอยู่ตรงกลางของดาวบนยอดต้นไม้</div>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sectionTitle">Ornament Details</div>
-      <label id="photoBox" class="uploadBox">อัปโหลดรูปสำหรับ ornament<input id="photo" type="file" accept="image/*" hidden></label>
-      <div class="previewRow hidden" id="previewWrap">
-        <img id="preview" class="previewCircle" alt="preview">
-        <div class="muted" id="previewNote">ใช้กับ ornament แบบรูปภาพ</div>
-      </div>
-
-      <label>ชื่อ</label>
-      <input id="name" type="text" maxlength="45" placeholder="เช่น Nompong / ทีม Digital" />
-
-      <label>คำอวยพร</label>
-      <textarea id="wish" maxlength="240" placeholder="Happy holidays! ขอให้ปีหน้าปัง ๆ"></textarea>
-
-      <div class="two">
-        <div>
-          <label>ขนาด</label>
-          <input id="size" type="range" min="0.9" max="2.4" step="0.05" value="1.45" />
-        </div>
-        <div>
-          <label>ความสูง</label>
-          <input id="height" type="range" min="0.14" max="0.88" step="0.01" value="0.46" />
-        </div>
-      </div>
-
-      <label>ตำแหน่งรอบต้นไม้</label>
-      <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0" />
-      <button id="pickPosition" class="pill">◎ เลือกตำแหน่งบนต้นไม้ 3D</button><div id="positionLabel">เลือกด้วยการคลิกบนต้นไม้ หรือใช้แถบปรับตำแหน่ง</div><button class="primary pill" id="add">แขวนบนต้นไม้</button>
-      <p id="status" class="muted" style="margin-top:10px"></p>
-    </div>
-
-    <div class="section">
-      <div class="sectionTitle">Current Ornaments</div>
-      <div class="row">
-        <button class="subtle pill" id="export">Export JSON</button>
-        <button class="subtle pill" id="import">Import JSON</button>
-        <input id="json" type="file" accept="application/json" hidden />
-      </div>
-      <div id="people"></div>
-    </div>
-  </section>
-
+<button class="close pill" id="close" title="พับแถบด้านข้าง">›</button><h2>Ornament Library</h2>
+<p style="font-size:11px;margin:5px 0 8px">ลากโมเดลไปวางบนต้นไม้ หรือแตะเพื่อเลือกแล้วคลิกตำแหน่ง</p>
+<div class="gallery" id="gallery"></div>
+<div class="section" id="quickDetails"><div class="sectionTitle" id="selectedLabel">Selected ornament</div>
+<label id="photoBox" class="uploadBox">＋ อัปโหลดรูปพนักงาน<input id="photo" type="file" accept="image/*" hidden></label>
+<div class="previewRow hidden" id="previewWrap"><img id="preview" class="previewCircle" alt="preview"><div class="muted" id="previewNote"></div></div>
+<label class="compactLabel">ขนาด <input id="size" type="range" min="0.65" max="2.4" step="0.05" value="1.15"></label>
+<button id="pickPosition" class="pill">◎ คลิกเลือกตำแหน่ง</button><div id="positionLabel"></div>
+<button class="primary pill" id="add">แขวนบนต้นไม้</button><button id="newItem" class="subtle pill hidden" style="width:100%;margin-top:6px">＋ เพิ่มชิ้นใหม่</button>
+<p id="status" class="muted" role="status"></p>
+<details id="advanced"><summary>ชื่อ / คำอวยพร / ปรับตำแหน่งละเอียด</summary>
+<label>ชื่อ</label><input id="name" type="text" maxlength="45" placeholder="ชื่อพนักงาน">
+<label>คำอวยพร</label><textarea id="wish" maxlength="240" placeholder="Happy holidays!"></textarea>
+<label>ความสูง<input id="height" type="range" min="0.14" max="0.88" step="0.01" value="0.46"></label>
+<label>รอบต้นไม้<input id="angle" type="range" min="0" max="6.28" step="0.01" value="0"></label>
+</details></div>
+<details><summary>★ ดาวยอดต้นไม้ / CTO</summary><label class="uploadBox">อัปโหลดรูป CTO<input id="ctoPhoto" type="file" accept="image/*" hidden></label><div class="previewRow"><img id="ctoPreview" class="previewCircle hidden" alt="CTO preview"><small>รูปจะอยู่ตรงกลางดาว</small></div><button class="subtle pill" id="clearCTO">ลบรูป CTO</button></details>
+<details><summary>จัดการของตกแต่งบนต้นไม้</summary><div id="people"></div><div class="row" style="margin-top:8px"><button class="subtle pill" id="export">Export</button><button class="subtle pill" id="import">Import</button><input id="json" type="file" accept="application/json" hidden></div><p style="font-size:10px;margin-top:8px">รูปและงานเก็บในเบราว์เซอร์นี้เท่านั้น</p></details>
+</section><img id="dragGhost" alt="" hidden><div id="toast" role="status" hidden></div>
   <div id="placementBar" hidden><strong>เลือกจุดแขวนบนต้นไม้</strong><p id="placementMessage" style="margin:6px 0">หมุนหรือซูมเพื่อหาตำแหน่ง แล้วแตะหรือคลิกบนกิ่งไม้</p><div class="row"><button id="cancelPosition" class="subtle pill">ยกเลิก</button><button id="confirmPosition" class="primary pill" style="width:auto;margin:0" disabled>✓ ใช้ตำแหน่งนี้</button></div></div><div id="info" hidden></div>
   <div id="notice">กำลังโหลดฉาก 3D…</div>
 
@@ -190,7 +164,8 @@
       { key:'candy', label:'Candy Cane', icon:'🍬', needsPhoto:false, member:false },
       { key:'bell', label:'Bell', icon:'🔔', needsPhoto:false, member:false },
       { key:'snow', label:'Snowflake', icon:'❄️', needsPhoto:false, member:false },
-      { key:'wreath', label:'Wreath', icon:'🎄', needsPhoto:false, member:false }
+      { key:'wreath', label:'Wreath', icon:'🎄', needsPhoto:false, member:false },
+      { key:'star', label:'Golden Star', icon:'★', needsPhoto:false, member:false }
     ];
     const PHOTO_TYPES = new Set(['elf','card']);
     const AUTO_NAME = { nompong:'Nompong' };
@@ -366,14 +341,18 @@
     }
 
     const topperGroup = new THREE.Group();
-    topperGroup.position.set(0, 9.08, 0);
+    treeGeo.computeBoundingBox();
+    const treeTip=treeGeo.boundingBox.max.y;
+    const starScale=1.35;
+    topperGroup.position.set(0,treeTip+0.44*starScale,0);
+    topperGroup.scale.setScalar(starScale);
     scene.add(topperGroup);
     const topper = new THREE.Mesh(
       new THREE.ExtrudeGeometry(starShape(), { depth:0.12, bevelEnabled:true, bevelSize:0.035, bevelThickness:0.035, bevelSegments:2 }),
       new THREE.MeshStandardMaterial({ color:0xffc64e, emissive:0xe4a52c, emissiveIntensity:0.78, metalness:0.68, roughness:0.22 })
     );
     topperGroup.add(topper);
-    glow(0,9.1,0,2.45);
+    glow(0,topperGroup.position.y,0,1.65);
     let ctoSprite = null;
 
     const stringPoints = [];
@@ -690,8 +669,7 @@
     }
 
     function persist() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-      $('status').textContent = 'บันทึกเรียบร้อยแล้ว';
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store));$('status').textContent='บันทึกเรียบร้อยแล้ว';}catch(e){$('status').textContent='พื้นที่บันทึกเต็ม กรุณา Export งาน';notify('พื้นที่บันทึกเต็ม — กรุณา Export งาน');}
     }
 
     function memberCount() {
@@ -703,6 +681,7 @@
     function updateGalleryUI() {
       document.querySelectorAll('.preset').forEach(btn => btn.classList.toggle('active', btn.dataset.kind === currentKind));
       const meta = getMeta(currentKind);
+      $('selectedLabel').textContent=meta.label+(editingIndex>=0?' · Edit':'');$('newItem').classList.toggle('hidden',editingIndex<0);
       const needsPhoto = meta.needsPhoto;
       $('photoBox').classList.toggle('hidden', !needsPhoto);
       $('previewWrap').classList.toggle('hidden', !(needsPhoto && currentPhoto));
@@ -710,21 +689,44 @@
       if(currentKind === 'nompong' && !$('name').value.trim()) $('name').value = 'Nompong';
     }
 
-    function buildGallery() {
+    function buildGallery(){
       $('gallery').replaceChildren();
-      PRESETS.forEach(p => {
-        const btn = document.createElement('button');
-        btn.className = 'preset pill';
-        btn.dataset.kind = p.key;
-        btn.innerHTML = `<span>${p.icon}</span><b>${p.label}</b>`;
-        btn.onclick = () => { currentKind = p.key; updateGalleryUI(); };
+      PRESETS.forEach((p,i)=>{
+        const btn=document.createElement('button');btn.type='button';btn.className='preset';btn.dataset.kind=p.key;
+        const img=document.createElement('img');img.alt='';img.draggable=false;const label=document.createElement('b');label.textContent=p.label;
+        btn.append(img,label);btn.setAttribute('aria-label',p.label+' — drag to tree');
+        btn.onclick=()=>{if(Date.now()<suppressClickUntil)return;selectPreset(p.key);};
+        btn.addEventListener('pointerdown',e=>startLibraryDrag(e,p.key,btn));
         $('gallery').append(btn);
       });
       updateGalleryUI();
+      void renderGallery();
+    }
+    function selectPreset(kind){
+      if(editingIndex>=0){resetForm();}
+      if(currentKind!==kind){currentKind=kind;currentPhoto='';$('photo').value='';$('name').value='';$('wish').value='';applyPreview('');}
+      currentKind=kind;updateGalleryUI();
+    }
+    async function renderGallery(){
+      let r;
+      try{
+        r=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});
+        r.setSize(160,120);r.setPixelRatio(1.4);r.setClearColor(0x000000,0);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.4;
+        const mini=new THREE.Scene();mini.add(new THREE.HemisphereLight(0xfff4df,0x8496ae,2.6));const light=new THREE.DirectionalLight(0xffead1,3.4);light.position.set(3,5,5);mini.add(light);const rim=new THREE.DirectionalLight(0xd7eaff,1.5);rim.position.set(-3,2,-4);mini.add(rim);
+        const cam=new THREE.PerspectiveCamera(35,4/3,.01,30);
+        for(let i=0;i<PRESETS.length;i++){
+          const p=PRESETS[i],model=await makeOrnamentModel({kind:p.key,photo:'',name:'',wish:'',size:1},i);
+          mini.add(model);const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3()),ext=bounds.getSize(new THREE.Vector3());
+          const span=Math.max(ext.x,ext.y,ext.z,.1);cam.position.copy(center).add(new THREE.Vector3(.85,.52,2.1).normalize().multiplyScalar(span*2.15));cam.lookAt(center);r.render(mini,cam);
+          const img=document.querySelector('.preset[data-kind="'+p.key+'"] img');if(img)img.src=r.domElement.toDataURL('image/png');
+          mini.remove(model);disposeModel(model);
+        }
+      }catch(err){console.warn('Ornament thumbnails',err);document.querySelectorAll('.preset').forEach(b=>{const p=getMeta(b.dataset.kind);if(!b.querySelector('img').src){b.querySelector('img').remove();const icon=document.createElement('span');icon.textContent=p.icon;b.prepend(icon);}});}
+      finally{if(r){r.dispose();r.forceContextLoss();}}
     }
 
     function rebuildTopStar() {
-      if(ctoSprite) topperGroup.remove(ctoSprite);
+      if(ctoSprite){topperGroup.remove(ctoSprite);ctoSprite.material.map?.dispose();ctoSprite.material.dispose();ctoSprite=null;}
       if(!store.topStarPhoto) return;
       const tex = createCanvasTexture((ctx) => {
         ctx.clearRect(0,0,400,400);
@@ -745,61 +747,72 @@
       };
       img.src = store.topStarPhoto;
       ctoSprite = makeBasicSprite(tex, 0.75, 0.75);
-      ctoSprite.position.set(0.02, 0.02, 0.12);
+      ctoSprite.position.set(0,0.02,0.24);
       topperGroup.add(ctoSprite);
     }
 
-    async function createOrnamentObject(data, idx) {
-      const h = 0.72 + data.h * 8.08;
-      const r = 3.25 * Math.pow(1 - h/9.25, 0.83) + 0.18;
-      const x = Math.sin(data.a) * r;
-      const z = Math.cos(data.a) * r;
-      const root = new THREE.Group();
-      let obj;
-      if(['elf','card','nompong'].includes(data.kind)) {
-        let img = null;
-        if(data.kind === 'nompong') img = nompongImage;
-        if(data.photo) img = await loadImage(data.photo);
-        const texture = createPhotoTexture(data, img);
-        const wide = data.kind === 'card' ? 1.32 : data.kind === 'nompong' ? 1.28 : 1.18;
-        const tall = data.kind === 'card' ? 1.7 : data.kind === 'nompong' ? 1.58 : 1.62;
-        obj = makeBasicSprite(texture, wide * data.size, tall * data.size);
-      } else if(data.kind === 'ball') {
-        obj = createBauble(data.kind, idx); obj.scale.setScalar(1.05 * data.size);
-      } else if(data.kind === 'gift') {
-        obj = createGift(idx); obj.scale.setScalar(1.15 * data.size);
-      } else if(data.kind === 'candy') {
-        obj = createCandyCane(); obj.scale.setScalar(1.2 * data.size);
-      } else if(data.kind === 'bell') {
-        obj = createBell(); obj.scale.setScalar(1.35 * data.size);
-      } else if(data.kind === 'snow') {
-        obj = createSnowflake(); obj.scale.setScalar(0.95 * data.size);
-      } else if(data.kind === 'wreath') {
-        obj = createWreath(); obj.scale.setScalar(1.25 * data.size);
-      } else {
-        obj = createBauble(data.kind, idx); obj.scale.setScalar(1.0 * data.size);
-      }
-      obj.position.set(0,0,0);
-      root.position.set(x,h,z);
-      root.add(obj);
-      root.lookAt(new THREE.Vector3(0, h, 0));
-      root.rotateY(Math.PI);
-      setIndexRecursive(root, idx);
-      scene.add(root);
-      return root;
+    // Hand-built dimensional ornaments; the photo is a texture on a sculpted face or frame.
+    function sculptSphere(group,color,x,y,z,sx,sy,sz,rough=.55){
+      const m=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),meshMaterial(color,{roughness:rough,metalness:0}));
+      m.position.set(x,y,z);m.scale.set(sx,sy,sz);group.add(m);return m;
+    }
+    function sculptCone(group,color,x,y,z,r,height){
+      const m=new THREE.Mesh(new THREE.ConeGeometry(r,height,32),meshMaterial(color,{roughness:.72,metalness:0}));m.position.set(x,y,z);group.add(m);return m;
+    }
+    function hookOn(group,y){const h=new THREE.Mesh(new THREE.TorusGeometry(.065,.014,8,20),meshMaterial(0xd9b46b,{metalness:.8,roughness:.25}));h.position.y=y;group.add(h);}
+    function makeNompong(){
+      const g=new THREE.Group(),cream=0xfff0d8,taupe=0xb09a88,brown=0x382922;
+      sculptSphere(g,cream,0,-.19,0,.32,.35,.27);
+      sculptSphere(g,taupe,.29,-.23,-.06,.13,.13,.13);
+      sculptSphere(g,cream,-.21,-.38,.18,.15,.14,.2);sculptSphere(g,cream,.21,-.38,.18,.15,.14,.2);
+      sculptSphere(g,cream,0,.23,.02,.36,.36,.31);
+      for(let i=0;i<13;i++){let a=i*TAU/13;sculptSphere(g,cream,Math.cos(a)*.25,.23+Math.sin(a)*.27,.12,.13,.13,.12,.85);}
+      for(let side of [-1,1]){let ear=sculptSphere(g,taupe,side*.32,.10,.015,.14,.26,.14,.82);ear.rotation.z=side*.22;sculptSphere(g,brown,side*.13,.24,.285,.046,.052,.031);sculptSphere(g,cream,side*.11,.09,.28,.16,.125,.13);}
+      sculptSphere(g,0xb8a08e,0,.16,.405,.069,.047,.04,.35);
+      sculptSphere(g,0xce5755,0,.005,.34,.045,.043,.027,.55);
+      sculptSphere(g,0xb93840,0,.48,0,.29,.075,.28);let hat=sculptCone(g,0xb93840,.045,.64,0,.23,.38);hat.rotation.z=-.20;sculptSphere(g,cream,.083,.83,0,.077,.077,.077);sculptSphere(g,cream,0,.49,0,.295,.052,.285);
+      hookOn(g,.94);return g;
+    }
+    async function makeElf(data){
+      const g=new THREE.Group(),green=0x38734e,red=0xbb3541,cream=0xffead1;
+      sculptSphere(g,red,0,-.04,0,.23,.29,.16);
+      sculptSphere(g,0x372e28,0,-.17,0,.238,.055,.165);
+      const buckle=new THREE.Mesh(new THREE.BoxGeometry(.105,.08,.025),meshMaterial(0xf3c86b,{metalness:.7}));buckle.position.set(0,-.17,.165);g.add(buckle);
+      for(const side of [-1,1]){let arm=sculptSphere(g,green,side*.24,.02,0,.075,.18,.08);arm.rotation.z=side*.6;sculptSphere(g,cream,side*.33,-.08,0,.063,.065,.06);sculptSphere(g,cream,side*.11,-.36,0,.06,.17,.065);sculptSphere(g,red,side*.13,-.5,.055,.10,.063,.13);sculptSphere(g,cream,side*.20,.36,0,.065,.09,.065);}
+      sculptSphere(g,cream,0,.37,.025,.22,.225,.20);
+      if(data.photo){let im=await loadImage(data.photo);if(im){let tx=createCanvasTexture(ctx=>{maskImageCircle(ctx,im,128,128,127);},256,256);let face=new THREE.Mesh(new THREE.CircleGeometry(.188,40),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide}));face.position.set(0,.37,.226);g.add(face);}}
+      else{for(const side of [-1,1])sculptSphere(g,0x49372e,side*.07,.40,.207,.023,.03,.016);sculptSphere(g,0xb86c59,0,.32,.216,.045,.018,.012);}
+      sculptSphere(g,cream,0,.54,0,.24,.055,.218);let hat=sculptCone(g,green,.045,.70,0,.22,.37);hat.rotation.z=-.21;sculptSphere(g,cream,.085,.89,0,.057,.057,.057);hookOn(g,.96);return g;
+    }
+    async function makePhotoFrame(data){
+      const g=new THREE.Group(),m=meshMaterial(0xd9ac68,{metalness:.45,roughness:.34});
+      const backing=new THREE.Mesh(new THREE.BoxGeometry(.67,.86,.08),m);g.add(backing);
+      const img=await loadImage(data.photo);
+      const tx=createCanvasTexture(ctx=>{ctx.fillStyle='#fff3de';ctx.fillRect(0,0,512,640);if(img){ctx.save();ctx.beginPath();ctx.rect(30,35,452,455);ctx.clip();const k=Math.max(452/img.width,455/img.height);ctx.drawImage(img,256-img.width*k/2,262-img.height*k/2,img.width*k,img.height*k);ctx.restore();}else{ctx.fillStyle='#d8bca2';ctx.fillRect(30,35,452,455);ctx.fillStyle='#fff3e2';ctx.beginPath();ctx.arc(256,211,83,0,TAU);ctx.fill();ctx.beginPath();ctx.ellipse(256,390,132,120,0,0,TAU);ctx.fill();}ctx.fillStyle='#75523b';ctx.font='bold 35px system-ui';ctx.textAlign='center';ctx.fillText((data.name||'Happy Holidays').slice(0,20),256,566,450);},512,640);
+      const face=new THREE.Mesh(new THREE.PlaneGeometry(.62,.8),new THREE.MeshBasicMaterial({map:tx}));face.position.z=.042;g.add(face);hookOn(g,.51);return g;
+    }
+    function goldenStar(){const g=new THREE.Group();const o=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(),{depth:.10,bevelEnabled:true,bevelSize:.025,bevelThickness:.025,bevelSegments:2}),meshMaterial(0xf4c355,{metalness:.63,roughness:.25,emissive:0x593800,emissiveIntensity:.24}));g.add(o);hookOn(g,.57);return g;}
+    async function makeOrnamentModel(data,idx){
+      const i=Math.max(0,idx);
+      let o;
+      switch(data.kind){case 'elf':o=await makeElf(data);break;case 'card':o=await makePhotoFrame(data);break;case 'nompong':o=makeNompong();break;case 'gift':o=createGift(i);break;case 'candy':o=createCandyCane();break;case 'bell':o=createBell();break;case 'snow':o=createSnowflake();break;case 'wreath':o=createWreath();break;case 'star':o=goldenStar();break;default:o=createBauble('ball',i);}
+      return o;
+    }
+    function disposeModel(root){const gs=new Set(),ms=new Set(),ts=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){ms.add(m);if(m.map)ts.add(m.map);}});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose());ts.forEach(t=>t.dispose());}
+    async function createOrnamentObject(data,idx){
+      const h=.72+data.h*8.08,r=3.25*Math.pow(1-h/9.25,.83)+.30;
+      const root=new THREE.Group(),obj=await makeOrnamentModel(data,idx);
+      const factor=['elf','card','nompong'].includes(data.kind)?1.15:1.05;
+      obj.scale.multiplyScalar(factor*data.size);
+      root.position.set(Math.sin(data.a)*r,h,Math.cos(data.a)*r);root.add(obj);root.rotation.y=data.a;
+      setIndexRecursive(root,idx);scene.add(root);return root;
     }
 
     async function rebuild() {
       while(objects.length) {
         const o = objects.pop();
         scene.remove(o);
-        o.traverse?.((child) => {
-          if(child.geometry) child.geometry.dispose?.();
-          if(child.material) {
-            if(Array.isArray(child.material)) child.material.forEach(m => m.map?.dispose?.());
-            else child.material.map?.dispose?.();
-          }
-        });
+        disposeModel(o);
       }
       for(let i=0;i<store.decorations.length;i++) {
         const obj = await createOrnamentObject(store.decorations[i], i);
@@ -825,7 +838,7 @@
       $('photo').value = '';
       $('name').value = '';
       $('wish').value = '';
-      $('size').value = 1.45;
+      $('size').value = 1.15;
       $('height').value = 0.46;
       $('angle').value = ((Math.atan2(camera.position.x, camera.position.z) + TAU) % TAU).toFixed(2);
       $('preview').classList.add('hidden');
@@ -860,7 +873,7 @@
       applyPreview(currentPhoto);
       $('add').textContent = 'บันทึกการแก้ไข';
       updateGalleryUI();
-      $('panel').hidden = false;
+      showPanel(true);
       $('info').hidden = true;
     }
 
@@ -876,13 +889,19 @@
       return raw;
     }
 
+    let suppressClickUntil=0,dragState=null,busy=false,toastTimer=null;
+    function notify(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2600);}
     buildGallery();
     store = loadStore();
     if(store.topStarPhoto) { $('ctoPreview').src = store.topStarPhoto; $('ctoPreview').classList.remove('hidden'); }
-    rebuild();
+    void rebuild();
 
-    $('open').onclick = () => { if(pickingPosition)return; resetForm(); $('panel').hidden = false; controls.autoRotate = false; };
-    $('close').onclick = () => $('panel').hidden = true;
+    function showPanel(open){$('panel').hidden=!open;$('open').setAttribute('aria-expanded',String(open));$('open').textContent=open?'› พับ Library':'☰ Ornament Library';}
+    $('open').onclick=()=>{if(pickingPosition||dragState)return;showPanel($('panel').hidden);if(!$('panel').hidden){controls.autoRotate=false;$('rotate').textContent='▶';}};
+    $('close').onclick=()=>showPanel(false);
+    $('newItem').onclick=()=>resetForm();
+    $('clearCTO').onclick=()=>{store.topStarPhoto='';$('ctoPhoto').value='';$('ctoPreview').classList.add('hidden');rebuildTopStar();persist();$('total').textContent=String(memberCount());};
+    if(innerWidth>780)showPanel(true);
     $('home').onclick = () => { camera.position.set(0,5.8,20); controls.target.set(0,4.7,0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -917,36 +936,20 @@
       } catch(err) { $('status').textContent = 'อัปโหลดรูป CTO ไม่สำเร็จ'; }
     };
 
-    $('add').onclick = async () => {
-      const meta = getMeta(currentKind);
-      if(editingIndex < 0 && store.decorations.length >= MAX_ORNAMENTS) {
-        $('status').textContent = `รองรับได้สูงสุด ${MAX_ORNAMENTS} ornaments`;
-        return;
-      }
-      if(meta.needsPhoto && !currentPhoto) {
-        $('status').textContent = 'ornament แบบนี้ต้องอัปโหลดรูปก่อน';
-        return;
-      }
-      const payload = {
-        kind: currentKind,
-        name: ($('name').value.trim() || AUTO_NAME[currentKind] || ''),
-        wish: $('wish').value.trim(),
-        photo: meta.needsPhoto ? currentPhoto : '',
-        h: +$('height').value,
-        a: +$('angle').value,
-        size: +$('size').value
-      };
-      if(editingIndex >= 0) store.decorations[editingIndex] = payload;
-      else store.decorations.push(payload);
-      await rebuild();
-      persist();
-      $('panel').hidden = true;
-      controls.autoRotate = false;
-      const h = 0.72 + payload.h * 8.08;
-      camera.position.set(Math.sin(payload.a) * 10, h + 1.05, Math.cos(payload.a) * 10);
-      controls.target.set(0, h, 0);
-      controls.update();
-    };
+    async function commitOrnament(){
+      if(busy)return false;
+      const meta=getMeta(currentKind);
+      if(editingIndex<0&&store.decorations.length>=MAX_ORNAMENTS){notify('ต้นไม้เต็ม 50 ชิ้นแล้ว');return false;}
+      if(meta.needsPhoto&&!currentPhoto){$('status').textContent='เลือกรูปพนักงานก่อนแขวน';notify('กรุณาอัปโหลดรูปพนักงาน');return false;}
+      busy=true;$('add').disabled=true;
+      try{
+        const payload={kind:currentKind,name:$('name').value.trim()||AUTO_NAME[currentKind]||'',wish:$('wish').value.trim(),photo:meta.needsPhoto?currentPhoto:'',h:+$('height').value,a:+$('angle').value,size:+$('size').value};
+        const editing=editingIndex>=0;
+        if(editing){store.decorations[editingIndex]=payload;}else{store.decorations.push(payload);}
+        await rebuild();persist();editingIndex=-1;$('add').textContent='แขวนบนต้นไม้';updateGalleryUI();$('info').hidden=true;notify(editing?'ย้าย / แก้ไข ornament แล้ว':'แขวน '+meta.label+' แล้ว');return true;
+      }finally{busy=false;$('add').disabled=false;}
+    }
+    $('add').onclick=()=>void commitOrnament();
 
     const raycaster = new THREE.Raycaster();
     let pickingPosition = false, candidate = null, pointerDown = null;
@@ -956,7 +959,7 @@
     // Smooth invisible conical surface provides a fallback for gaps between needles.
     const pickRadius = 3.25;
     const pickSurface = new THREE.Mesh(new THREE.ConeGeometry(pickRadius,9.25,64,1,true),new THREE.MeshBasicMaterial({side:THREE.DoubleSide,visible:false}));
-    pickSurface.position.y=9.25/2; scene.add(pickSurface);
+    pickSurface.position.y=9.25/2; scene.add(pickSurface);pickSurface.updateMatrixWorld(true);
     function disposePreview(){
       if(!previewObject)return;
       scene.remove(previewObject);
@@ -970,11 +973,11 @@
         $('positionLabel').textContent='✓ เลือกตำแหน่งบนต้นไม้แล้ว';
       }
       pickingPosition=false;candidate=null;placementVersion++;marker.visible=false;disposePreview();
-      $('world').classList.remove('placing');$('placementBar').hidden=true;$('panel').hidden=false;
+      $('world').classList.remove('placing');$('placementBar').hidden=true;showPanel(true);
     }
     $('pickPosition').onclick=()=>{
       pickingPosition=true;candidate=null;placementVersion++;disposePreview();marker.visible=false;
-      $('panel').hidden=true;$('info').hidden=true;$('placementBar').hidden=false;
+      showPanel(false);$('info').hidden=true;$('placementBar').hidden=false;
       $('confirmPosition').disabled=true;$('placementMessage').textContent='หมุนหรือซูมเพื่อหาตำแหน่ง แล้วแตะหรือคลิกบนกิ่งไม้';
       $('world').classList.add('placing');controls.autoRotate=false;$('rotate').textContent='▶';
     };
@@ -988,7 +991,7 @@
       const h=THREE.MathUtils.clamp((p.y-0.72)/8.08,0.14,0.88);
       const a=(Math.atan2(p.x,p.z)+TAU)%TAU;
       candidate={h:+h.toFixed(2),a:+a.toFixed(2)};
-      const y=0.72+candidate.h*8.08,r=3.25*Math.pow(1-y/9.25,0.83)+0.18;
+      const y=0.72+candidate.h*8.08,r=3.25*Math.pow(1-y/9.25,0.83)+0.30;
       marker.position.set(Math.sin(candidate.a)*r,y,Math.cos(candidate.a)*r);
       marker.visible=true;
       $('confirmPosition').disabled=false;
@@ -1001,6 +1004,48 @@
       }
       previewObject=obj;
     }
+    function startLibraryDrag(e,kind,btn){
+      if(e.button!==0||busy||pickingPosition||dragState)return;
+      dragState={id:e.pointerId,x:e.clientX,y:e.clientY,kind,btn,active:false,src:btn.querySelector('img')?.src};
+      btn.setPointerCapture?.(e.pointerId);
+    }
+    function treePositionAt(x,y){
+      const rect=renderer.domElement.getBoundingClientRect();
+      if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+      raycaster.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1),camera);
+      const hit=raycaster.intersectObject(treeMesh,false)[0]||raycaster.intersectObject(pickSurface,false)[0];
+      if(!hit)return null;const p=hit.point;
+      return{h:+THREE.MathUtils.clamp((p.y-.72)/8.08,.14,.88).toFixed(2),a:+((Math.atan2(p.x,p.z)+TAU)%TAU).toFixed(2)};
+    }
+    function showDragMarker(pos){
+      marker.visible=!!pos;if(!pos)return;const y=.72+pos.h*8.08,r=3.25*Math.pow(1-y/9.25,.83)+.30;
+      marker.position.set(Math.sin(pos.a)*r,y,Math.cos(pos.a)*r);
+    }
+    addEventListener('pointermove',e=>{
+      const d=dragState;if(!d||e.pointerId!==d.id)return;
+      if(!d.active&&Math.hypot(e.clientX-d.x,e.clientY-d.y)>7){
+        d.active=true;controls.autoRotate=false;controls.enabled=false;$('rotate').textContent='▶';$('panel').classList.add('dragging');$('world').classList.add('dragging');
+        if(d.src){$('dragGhost').src=d.src;$('dragGhost').hidden=false;}
+      }
+      if(d.active){e.preventDefault();$('dragGhost').style.left=e.clientX+'px';$('dragGhost').style.top=e.clientY+'px';
+        // A cheap conical hit provides live feedback; exact foliage is raycast on release.
+        const rect=renderer.domElement.getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
+        const hit=raycaster.intersectObject(pickSurface,false)[0];if(hit){const p=hit.point;showDragMarker({h:THREE.MathUtils.clamp((p.y-.72)/8.08,.14,.88),a:(Math.atan2(p.x,p.z)+TAU)%TAU});}else showDragMarker(null);
+      }
+    },{passive:false});
+    async function finishLibraryDrag(e,cancel=false){
+      const d=dragState;if(!d||e.pointerId!==d.id)return;dragState=null;
+      if(!d.active)return;
+      suppressClickUntil=Date.now()+400;controls.enabled=true;$('panel').classList.remove('dragging');$('world').classList.remove('dragging');$('dragGhost').hidden=true;marker.visible=false;
+      if(cancel)return;
+      const under=document.elementFromPoint(e.clientX,e.clientY);if(under?.closest('#panel,header,footer,#placementBar,#info')){notify('ลากไปวางบนกิ่งต้นไม้');return;}
+      const pos=treePositionAt(e.clientX,e.clientY);if(!pos){notify('กรุณาวางบนกิ่งต้นไม้');return;}
+      selectPreset(d.kind);$('height').value=pos.h;$('angle').value=pos.a;$('positionLabel').textContent='✓ เลือกตำแหน่งแล้ว';
+      if(getMeta(d.kind).needsPhoto&&!currentPhoto){showPanel(true);$('status').textContent='เลือกตำแหน่งแล้ว — อัปโหลดรูปแล้วกดแขวน';$('quickDetails').scrollIntoView({block:'nearest',behavior:'smooth'});notify('เลือกตำแหน่งแล้ว กรุณาอัปโหลดรูป');return;}
+      await commitOrnament();
+    }
+    addEventListener('pointerup',e=>void finishLibraryDrag(e));
+    addEventListener('pointercancel',e=>void finishLibraryDrag(e,true));
     renderer.domElement.addEventListener('pointerdown', (e) => pointerDown = [e.clientX, e.clientY]);
     renderer.domElement.addEventListener('pointerup', (e) => {
       if(!pointerDown || Math.hypot(e.clientX-pointerDown[0], e.clientY-pointerDown[1]) > 5) return;
@@ -1080,7 +1125,7 @@
       }
       snowGeo.attributes.position.needsUpdate = true;
       bulbObjects.forEach((b, i) => b.material.emissiveIntensity = 1.5 + 0.8*Math.sin(t*1.5 + i));
-      topperGroup.rotation.y = t * 0.23;
+      topperGroup.rotation.y = Math.atan2(camera.position.x,camera.position.z);
       controls.update();
       if(marker.visible)marker.quaternion.copy(camera.quaternion);
       renderer.render(scene, camera);
