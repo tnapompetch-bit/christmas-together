@@ -33,10 +33,13 @@
     .brand small { display:block; font-size:10px; letter-spacing:2.4px; opacity:.95; margin-top:6px; font-weight:600; }
     .devPill {
       display:inline-flex; align-items:center; gap:6px; margin-top:8px;
-      background:rgba(32,73,54,.84); color:#f9ebd4; padding:4px 9px;
-      border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.5px;
-      border:1px solid rgba(255,244,225,.28); backdrop-filter:blur(6px);
-      transition:padding .15s ease;
+      background:rgba(25,74,52,.9); color:#f9ebd4; padding:4px 9px;
+      border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.3px;
+      border:1px solid rgba(154,235,187,.35); backdrop-filter:blur(6px);
+      transition:padding .15s ease, background .15s ease;
+    }
+    .devPill.legacyMode {
+      background:rgba(122,74,34,.92); border-color:rgba(255,219,165,.45);
     }
     .devPill.collapsed { padding:4px 8px; }
     .devPill.collapsed .devBody { display:none; }
@@ -49,6 +52,31 @@
       background:rgba(255,255,255,.16); color:#f9ebd4; padding:2px 7px;
       font-size:10px; font-weight:700;
     }
+    .legendBar {
+      display:flex; flex-wrap:wrap; gap:5px; align-items:center;
+      margin:0 0 8px; padding:6px 8px; border-radius:11px;
+      background:#fff; border:1px solid var(--line); font-size:9.5px; color:#5e524a;
+    }
+    .originTag {
+      display:inline-flex; align-items:center; gap:3px;
+      padding:2px 6px; border-radius:999px; font-size:9px; font-weight:800;
+      letter-spacing:.2px; line-height:1.2; white-space:nowrap;
+    }
+    .originTag.new3d { background:#1d6b47; color:#fff; }
+    .originTag.upgraded { background:#2a7f62; color:#fff; }
+    .originTag.new2d { background:#7d3f75; color:#fff; }
+    .originTag.legacy { background:#d8c6b2; color:#4f3e31; }
+    .preset { position:relative; }
+    .preset .cardTag {
+      position:absolute; top:5px; left:5px; z-index:2;
+      box-shadow:0 2px 6px rgba(0,0,0,.14); pointer-events:none;
+    }
+    .preset.is-legacy { background:#f8f3ec; border-style:dashed; }
+    .preset.is-legacy img { opacity:.68; filter:grayscale(.35); }
+    #people button { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+    #people .pName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .previewBadge.legacy { background:rgba(135,76,28,.9); color:#fff2db; }
+    .previewBadge.new3d { background:rgba(24,92,61,.9); color:#ecfff5; }
     .benchBox {
       position:fixed; left:16px; top:98px; z-index:200;
       background:rgba(16,34,28,.94); color:#f3e8d4; border-radius:14px;
@@ -240,8 +268,8 @@
       <div class="devPill" id="devPill">
         <button class="devToggle" id="collapseDev" aria-expanded="true" title="หุบ / ขยายแถบ Debug">‹ หุบ</button>
         <span class="devBody">
-          <span id="modeBadge">DEV MODE · Blender 3D Draft GLBs</span>
-          <button id="toggleDevMode" title="Toggle between Stage 2 3D GLB assets and Legacy procedural mode">Switch</button>
+          <span id="modeBadge">★ ของใหม่ 3D (Stage 2)</span>
+          <button id="toggleDevMode" title="สลับเทียบระหว่างของใหม่ 3D กับ Legacy เดิม">เทียบ Legacy</button>
         </span>
       </div>
     </div>
@@ -274,6 +302,13 @@
       <div id="preview3d"></div>
       <div class="previewBadge" id="previewBadge">360° Real 3D Model</div>
       <div class="previewHint">Drag to orbit 360°</div>
+    </div>
+
+    <div class="legendBar">
+      <span class="originTag new3d">★ NEW 3D</span> ของใหม่
+      <span class="originTag upgraded">✦ อัปเกรด 3D</span> แทนของเดิม
+      <span class="originTag new2d">NEW 2D</span> ภาพต้นฉบับ
+      <span class="originTag legacy">LEGACY</span> ของเดิม V3
     </div>
 
     <div class="gallery" id="gallery"></div>
@@ -744,6 +779,31 @@
       return store.decorations.filter((d) => PHOTO_KINDS.has(d.kind)).length + (store.topStarPhoto ? 1 : 0);
     }
 
+    function getAssetOrigin(item) {
+      if (!item) return { label: 'LEGACY', detail: 'Legacy V3', cls: 'legacy', isLegacy: true };
+      if (item.type === 'glb') {
+        if (!devDraftMode) {
+          return { label: 'LEGACY', detail: 'กำลังแสดงโหมด Legacy Procedural เดิม', cls: 'legacy', isLegacy: true };
+        }
+        if (item.legacyKey) {
+          return { label: '✦ อัปเกรด 3D', detail: `โมเดล 3D ใหม่ (แทน Legacy "${item.legacyKey}")`, cls: 'upgraded', isLegacy: false };
+        }
+        return { label: '★ NEW 3D', detail: 'โมเดล 3D Blender ใหม่ (Stage 2)', cls: 'new3d', isLegacy: false };
+      }
+      if (item.type === 'artwork') {
+        return {
+          label: item.isQR ? 'NEW QR' : 'NEW 2D',
+          detail: item.isQR ? 'การ์ด QR ต้นฉบับใหม่ (Stage 2)' : 'ของตกแต่งภาพต้นฉบับใหม่ (Stage 2)',
+          cls: 'new2d',
+          isLegacy: false,
+        };
+      }
+      if (item.id === 'elf' || item.id === 'card') {
+        return { label: 'LEGACY V3', detail: 'ของตกแต่งรูปพนักงานเดิม (V3 · ปรับปรุงจุดแขวน)', cls: 'legacy', isLegacy: true };
+      }
+      return { label: '★ NEW PHOTO', detail: 'ของตกแต่งรูปพนักงานแบบใหม่ (Stage 2)', cls: 'new3d', isLegacy: false };
+    }
+
     async function rebuild() {
       while (objects.length) {
         const o = objects.pop();
@@ -762,8 +822,15 @@
       $('people').replaceChildren();
       store.decorations.forEach((d, i) => {
         const item = catalog.resolve(d.kind, devDraftMode);
+        const origin = getAssetOrigin(item);
         const btn = document.createElement('button');
-        btn.textContent = `${i + 1}. ${d.name || item.displayName}`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'pName';
+        nameSpan.textContent = `${i + 1}. ${d.name || item.displayName}`;
+        const tag = document.createElement('span');
+        tag.className = `originTag ${origin.cls}`;
+        tag.textContent = origin.label;
+        btn.append(nameSpan, tag);
         btn.onclick = () => editItem(i);
         $('people').append(btn);
       });
@@ -772,6 +839,7 @@
 
     async function updateLive3DPreview() {
       const item = catalog.resolve(currentKind, devDraftMode);
+      const origin = getAssetOrigin(item);
       const previewModel = await makeOrnamentModel({
         kind: currentKind,
         photo: currentPhoto,
@@ -781,12 +849,14 @@
       }, 0);
       previewRenderer.setModel(previewModel);
 
+      const badge = $('previewBadge');
+      badge.className = 'previewBadge ' + (origin.isLegacy ? 'legacy' : 'new3d');
       if (item.type === 'glb') {
-        $('previewBadge').textContent = `${item.productionReadiness || 'DRAFT'} · ${(item.triangles || 0).toLocaleString()} tris`;
-      } else if (item.type === 'artwork') {
-        $('previewBadge').textContent = item.isQR ? 'Exact Original QR Card' : 'Original 2D Artwork Charm';
+        badge.textContent = devDraftMode
+          ? `${origin.label} · ${(item.triangles || 0).toLocaleString()} tris`
+          : `LEGACY FALLBACK · โหมดทรงกลมเดิม`;
       } else {
-        $('previewBadge').textContent = 'Personalized Photo Ornament';
+        badge.textContent = `${origin.label} · ${origin.detail}`;
       }
     }
 
@@ -810,10 +880,16 @@
       $('gallery').replaceChildren();
       const items = catalog.getByCategory(activeCategory);
       items.forEach((item) => {
+        const origin = getAssetOrigin(item);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'preset' + (currentKind === item.id ? ' active' : '');
+        btn.className = 'preset' + (currentKind === item.id ? ' active' : '') + (origin.isLegacy ? ' is-legacy' : '');
         btn.dataset.kind = item.id;
+        btn.title = `${item.displayName} — ${origin.detail}`;
+        const tag = document.createElement('span');
+        tag.className = `originTag cardTag ${origin.cls}`;
+        tag.textContent = origin.label;
+        btn.append(tag);
         if (item.thumbnailPath) {
           const img = document.createElement('img');
           img.src = item.thumbnailPath;
@@ -829,7 +905,7 @@
         const b = document.createElement('b');
         b.textContent = item.displayName;
         btn.append(b);
-        btn.setAttribute('aria-label', `${item.displayName} — drag to tree`);
+        btn.setAttribute('aria-label', `${item.displayName} (${origin.label}) — drag to tree`);
         btn.onclick = () => {
           if (Date.now() < suppressClickUntil) return;
           selectPreset(item.id);
@@ -842,7 +918,13 @@
     function updateSelectionUI() {
       document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.kind === currentKind));
       const item = catalog.resolve(currentKind, devDraftMode);
-      $('selectedLabel').textContent = item.displayName + (editingIndex >= 0 ? ' · Edit' : '');
+      const origin = getAssetOrigin(item);
+      $('selectedLabel').innerHTML = '';
+      const txt = document.createTextNode(item.displayName + (editingIndex >= 0 ? ' · Edit ' : ' '));
+      const tag = document.createElement('span');
+      tag.className = `originTag ${origin.cls}`;
+      tag.textContent = origin.label;
+      $('selectedLabel').append(txt, tag);
       $('newItem').classList.toggle('hidden', editingIndex < 0);
       const needsPhoto = !!item.needsPhoto;
       $('photoBox').classList.toggle('hidden', !needsPhoto);
@@ -955,10 +1037,13 @@
     };
     $('toggleDevMode').onclick = async () => {
       devDraftMode = !devDraftMode;
-      $('modeBadge').textContent = devDraftMode ? 'DEV MODE · Blender 3D Draft GLBs' : 'LEGACY FALLBACK · Procedural Mode';
+      $('devPill').classList.toggle('legacyMode', !devDraftMode);
+      $('modeBadge').textContent = devDraftMode ? '★ ของใหม่ 3D (Stage 2)' : 'LEGACY เดิม (Procedural)';
+      $('toggleDevMode').textContent = devDraftMode ? 'เทียบ Legacy' : 'ใช้ของใหม่ 3D';
+      renderGalleryGrid();
+      updateSelectionUI();
       await rebuild();
-      await updateLive3DPreview();
-      notify(devDraftMode ? 'เปิดโหมด Blender 3D Draft GLBs' : 'สลับเป็นโหมด Legacy Procedural');
+      notify(devDraftMode ? 'สลับกลับมาแสดงโมเดล 3D ของใหม่ (Stage 2)' : 'สลับเป็นโหมด Legacy เดิมเพื่อเปรียบเทียบ');
     };
 
     $('photo').onchange = async (e) => {
@@ -1254,12 +1339,20 @@
       if (!Number.isInteger(idx)) return;
       const d = store.decorations[idx];
       const item = catalog.resolve(d.kind, devDraftMode);
+      const origin = getAssetOrigin(item);
       const box = $('info');
       box.replaceChildren();
       const thumbSrc = d.photo || item.thumbnailPath || '';
       if (thumbSrc) {
         const img = document.createElement('img'); img.src = thumbSrc; box.append(img);
       }
+      const badgeEl = document.createElement('div');
+      badgeEl.style.marginBottom = '6px';
+      const tagEl = document.createElement('span');
+      tagEl.className = `originTag ${origin.cls}`;
+      tagEl.textContent = `${origin.label} · ${origin.detail}`;
+      badgeEl.append(tagEl);
+      box.append(badgeEl);
       const title = document.createElement('h2'); title.textContent = d.name || item.displayName; box.append(title);
       const desc = document.createElement('p'); desc.className = 'muted'; desc.textContent = d.wish || item.description || 'Happy holidays!'; box.append(desc);
       const row = document.createElement('div'); row.className = 'row'; row.style.justifyContent = 'center';
