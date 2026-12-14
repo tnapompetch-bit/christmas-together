@@ -33,13 +33,42 @@
     .brand small { display:block; font-size:10px; letter-spacing:2.4px; opacity:.95; margin-top:6px; font-weight:600; }
     .devPill {
       display:inline-flex; align-items:center; gap:6px; margin-top:8px;
-      background:rgba(32,73,54,.84); color:#f9ebd4; padding:5px 11px;
+      background:rgba(32,73,54,.84); color:#f9ebd4; padding:4px 9px;
       border-radius:999px; font-size:10px; font-weight:700; letter-spacing:.5px;
       border:1px solid rgba(255,244,225,.28); backdrop-filter:blur(6px);
+      transition:padding .15s ease;
     }
+    .devPill.collapsed { padding:4px 8px; }
+    .devPill.collapsed .devBody { display:none; }
+    .devPill .devBody { display:inline-flex; align-items:center; gap:6px; }
     .devPill button {
       background:#f4d48c; color:#2b211a; padding:2px 8px; border-radius:999px;
       font-size:10px; font-weight:800; cursor:pointer;
+    }
+    .devPill .devToggle {
+      background:rgba(255,255,255,.16); color:#f9ebd4; padding:2px 7px;
+      font-size:10px; font-weight:700;
+    }
+    .benchBox {
+      position:fixed; left:16px; top:98px; z-index:200;
+      background:rgba(16,34,28,.94); color:#f3e8d4; border-radius:14px;
+      border:1px solid rgba(255,235,195,.25); box-shadow:0 14px 40px rgba(0,0,0,.28);
+      max-width:520px; overflow:hidden; backdrop-filter:blur(8px);
+    }
+    .benchHead {
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:8px 12px; background:rgba(255,255,255,.06);
+      font:700 11px/1.2 system-ui, sans-serif; color:#f4d48c;
+    }
+    .benchHead .row { gap:6px; }
+    .benchHead button {
+      background:rgba(255,255,255,.14); color:#f3e8d4; padding:3px 9px;
+      border-radius:999px; font-size:10px; font-weight:700; cursor:pointer;
+    }
+    .benchBox.collapsed #benchResults { display:none; }
+    #benchResults {
+      margin:0; padding:10px 14px; font:11px/1.4 monospace;
+      max-height:66vh; overflow:auto;
     }
     .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
     .pill, button { appearance:none; border:0; border-radius:999px; cursor:pointer; font:inherit; }
@@ -208,9 +237,12 @@
   <header>
     <div>
       <div class="brand">CHRISTMAS TOGETHER<small>PREMIUM 3D ORNAMENT STUDIO · STAGE 2</small></div>
-      <div class="devPill">
-        <span id="modeBadge">DEV MODE · Blender 3D Draft GLBs</span>
-        <button id="toggleDevMode" title="Toggle between Stage 2 3D GLB assets and Legacy procedural mode">Switch</button>
+      <div class="devPill" id="devPill">
+        <button class="devToggle" id="collapseDev" aria-expanded="true" title="หุบ / ขยายแถบ Debug">‹ หุบ</button>
+        <span class="devBody">
+          <span id="modeBadge">DEV MODE · Blender 3D Draft GLBs</span>
+          <button id="toggleDevMode" title="Toggle between Stage 2 3D GLB assets and Legacy procedural mode">Switch</button>
+        </span>
       </div>
     </div>
     <div class="actions">
@@ -916,6 +948,11 @@
     $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+    $('collapseDev').onclick = () => {
+      const collapsed = $('devPill').classList.toggle('collapsed');
+      $('collapseDev').textContent = collapsed ? '⚙ DEV' : '‹ หุบ';
+      $('collapseDev').setAttribute('aria-expanded', String(!collapsed));
+    };
     $('toggleDevMode').onclick = async () => {
       devDraftMode = !devDraftMode;
       $('modeBadge').textContent = devDraftMode ? 'DEV MODE · Blender 3D Draft GLBs' : 'LEGACY FALLBACK · Procedural Mode';
@@ -1394,11 +1431,34 @@
 
       // Optional URL-triggered automated 6-scenario integrated scene benchmark (?bench=1)
       if (new URLSearchParams(location.search).get('bench') === '1') {
+        const box = document.createElement('div');
+        box.id = 'benchBox';
+        box.className = 'benchBox';
+        const head = document.createElement('div');
+        head.className = 'benchHead';
+        const title = document.createElement('span');
+        title.textContent = '⚙ Benchmark Debug';
+        const btns = document.createElement('div');
+        btns.className = 'row';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.textContent = '▾ หุบ';
+        toggleBtn.onclick = () => {
+          const collapsed = box.classList.toggle('collapsed');
+          toggleBtn.textContent = collapsed ? '▸ ขยาย' : '▾ หุบ';
+        };
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.textContent = '× ปิด';
+        closeBtn.onclick = () => box.remove();
+        btns.append(toggleBtn, closeBtn);
+        head.append(title, btns);
+
         const overlay = document.createElement('pre');
         overlay.id = 'benchResults';
-        overlay.style.cssText = 'position:fixed;left:16px;top:98px;z-index:200;background:rgba(16,34,28,.94);color:#f3e8d4;padding:12px 14px;border-radius:14px;font:11px/1.4 monospace;max-width:520px;max-height:70vh;overflow:auto;border:1px solid rgba(255,235,195,.25);';
         overlay.textContent = 'Running 6-scenario integrated scene benchmark…';
-        document.body.append(overlay);
+        box.append(head, overlay);
+        document.body.append(box);
         const scenarios = [
           { label: '0_empty_baseline', count: 0, withPhotos: false },
           { label: '10_ornaments', count: 10, withPhotos: false },
