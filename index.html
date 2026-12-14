@@ -99,6 +99,63 @@
       z-index:8; pointer-events:none; gap:12px;
     }
     footer > * { pointer-events:auto; }
+    .footerLeft { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+    .joinQR {
+      position:relative; display:inline-flex; align-items:center; gap:12px;
+      padding:9px 14px 9px 9px; border-radius:18px;
+      background:rgba(255,250,244,.90); backdrop-filter:blur(10px);
+      border:1px solid rgba(255,255,255,.72);
+      box-shadow:0 12px 34px rgba(32,48,38,.16);
+      cursor:pointer; transition:transform .14s ease, box-shadow .14s ease;
+      max-width:290px;
+    }
+    .joinQR:hover { transform:translateY(-2px); box-shadow:0 16px 40px rgba(32,48,38,.22); }
+    .joinQR img {
+      width:74px; height:74px; border-radius:11px; background:#fff;
+      display:block; flex-shrink:0; border:1px solid var(--line);
+    }
+    .joinQR .qrCopy { display:flex; flex-direction:column; gap:2px; padding-right:16px; }
+    .joinQR .qrEyebrow {
+      font-size:9px; font-weight:800; letter-spacing:1.6px; color:#255b42; text-transform:uppercase;
+    }
+    .joinQR .qrTitle {
+      font:700 14px/1.2 Georgia, serif; color:#2c221d;
+    }
+    .joinQR .qrSub { font-size:10px; color:#77675d; margin-top:2px; }
+    .joinQR .qrHideBtn {
+      position:absolute; top:6px; right:6px; width:20px; height:20px;
+      border-radius:999px; background:rgba(61,51,45,.10); color:#5e5048;
+      font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center;
+      padding:0;
+    }
+    .joinQR .qrHideBtn:hover { background:rgba(61,51,45,.22); }
+    .joinQR.collapsed { padding:7px 12px; gap:6px; }
+    .joinQR.collapsed img, .joinQR.collapsed .qrCopy { display:none; }
+    .joinQR .qrMiniLabel { display:none; font-size:11px; font-weight:700; color:#204936; }
+    .joinQR.collapsed .qrMiniLabel { display:inline; }
+    .joinQR.collapsed .qrHideBtn { position:static; }
+    body.dark-scene .joinQR {
+      background:rgba(16,34,38,.84); border-color:rgba(255,236,188,.34);
+      box-shadow:0 14px 40px rgba(0,0,0,.35);
+    }
+    body.dark-scene .joinQR .qrEyebrow { color:#f6d583; }
+    body.dark-scene .joinQR .qrTitle { color:#fff7eb; }
+    body.dark-scene .joinQR .qrSub { color:#c8d5dc; }
+    body.dark-scene .joinQR .qrHideBtn { background:rgba(255,255,255,.14); color:#f2e7d5; }
+    body.dark-scene .joinQR .qrMiniLabel { color:#ffedc2; }
+    #appQrModal {
+      position:fixed; inset:0; z-index:120; background:rgba(12,22,19,.78);
+      backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:20px;
+    }
+    #appQrModal[hidden] { display:none !important; }
+    .appQrDialog {
+      background:#fffaf4; border-radius:26px; padding:24px; max-width:390px; width:100%;
+      text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.36); border:1px solid rgba(255,255,255,.7);
+    }
+    .appQrDialog img {
+      width:100%; max-width:300px; height:auto; display:block; margin:14px auto 10px;
+      border-radius:16px; border:1px solid var(--line); background:#fff;
+    }
     .stats { display:flex; gap:24px; color:#352a25; }
     .stats b { display:block; font: 34px/1.05 Georgia, serif; }
     .stats small { display:block; font-size:10px; letter-spacing:2.2px; margin-top:4px; }
@@ -273,6 +330,10 @@
       header, footer { left:14px; right:14px; }
       .brand { font-size:18px; }
       .themePill { font-size:13px; padding:6px 14px; letter-spacing:1.1px; }
+      .joinQR { padding:6px 10px 6px 6px; gap:8px; max-width:210px; }
+      .joinQR img { width:52px; height:52px; }
+      .joinQR .qrTitle { font-size:11.5px; }
+      .joinQR .qrSub { display:none; }
       .hint { display:none; }
       .stats { gap:14px; }
       .stats b { font-size:26px; }
@@ -306,9 +367,21 @@
   </header>
 
   <footer>
-    <div class="stats">
-      <div><b id="total">0</b><small>TEAM MEMBERS</small></div>
-      <div><b id="decorTotal">0</b><small>ORNAMENTS / 50</small></div>
+    <div class="footerLeft">
+      <div class="joinQR" id="joinQR" title="คลิกเพื่อขยาย QR Code สำหรับสแกนเข้าเล่น">
+        <img src="./assets/qr-app-link.png" alt="QR Code — Build Your Own Christmas Tree">
+        <div class="qrCopy">
+          <span class="qrEyebrow">✦ Scan to Join</span>
+          <span class="qrTitle">Build Your Own<br>Christmas Tree</span>
+          <span class="qrSub">Deploy Your Dream · แตะขยาย</span>
+        </div>
+        <span class="qrMiniLabel">▣ QR ร่วมแต่งต้นไม้</span>
+        <button type="button" class="qrHideBtn" id="toggleJoinQR" title="หุบ / ขยาย QR">‹</button>
+      </div>
+      <div class="stats">
+        <div><b id="total">0</b><small>TEAM MEMBERS</small></div>
+        <div><b id="decorTotal">0</b><small>ORNAMENTS / 50</small></div>
+      </div>
     </div>
     <div class="hint">ลากจากคลังไปวางบนกิ่งไม้ · ลากของบนต้นไม้เพื่อย้าย · Scroll เพื่อซูม</div>
     <button class="cta pill" id="open" aria-controls="panel" aria-expanded="false">☰ Ornament Library</button>
@@ -380,6 +453,17 @@
   </div>
 
   <div id="info" hidden></div>
+
+  <div id="appQrModal" hidden>
+    <div class="appQrDialog">
+      <div style="font-size:10px;font-weight:800;letter-spacing:2px;color:#255b42;text-transform:uppercase">✦ Deploy Your Dream</div>
+      <h2 style="margin:4px 0 4px;font:24px/1.15 Georgia,serif;color:#2c221d">Build Your Own Christmas Tree</h2>
+      <p class="muted" style="margin:0;font-size:12px">สแกน QR Code เพื่อเปิดเว็บและมาร่วมแต่งต้นคริสต์มาสด้วยกัน</p>
+      <img src="./assets/qr-app-link.png" alt="QR Code to Christmas Together">
+      <p class="muted" style="font-size:11px;word-break:break-all;margin:0 0 14px">https://tnapompetch-bit.github.io/christmas-together/</p>
+      <button class="primary pill" id="closeAppQr" style="width:auto;padding:10px 26px;margin:0">ปิดหน้าต่าง</button>
+    </div>
+  </div>
 
   <div id="notice">กำลังโหลดฉาก 3D และคลังโมเดล…</div>
 
@@ -1085,6 +1169,21 @@
     };
     $('close').onclick = () => showPanel(false);
     $('newItem').onclick = () => resetForm();
+    $('joinQR').onclick = () => {
+      if ($('joinQR').classList.contains('collapsed')) {
+        $('joinQR').classList.remove('collapsed');
+        $('toggleJoinQR').textContent = '‹';
+        return;
+      }
+      $('appQrModal').hidden = false;
+    };
+    $('toggleJoinQR').onclick = (e) => {
+      e.stopPropagation();
+      const collapsed = $('joinQR').classList.toggle('collapsed');
+      $('toggleJoinQR').textContent = collapsed ? '›' : '‹';
+    };
+    $('closeAppQr').onclick = () => { $('appQrModal').hidden = true; };
+    $('appQrModal').onclick = (e) => { if (e.target === $('appQrModal')) $('appQrModal').hidden = true; };
     $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
