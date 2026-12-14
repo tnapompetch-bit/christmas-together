@@ -147,11 +147,34 @@
       border-bottom:1px dashed var(--line);
     }
     .preset {
+      position:relative;
       padding:5px 4px 7px; background:#fffdf9; border:1px solid var(--line);
       border-radius:12px; text-align:center; color:#564a43; min-height:94px;
       display:flex; flex-direction:column; justify-content:center; align-items:center; gap:3px;
       cursor:grab; touch-action:none; user-select:none; overflow:hidden;
     }
+    .preset .delArt {
+      position:absolute; top:4px; right:4px; width:20px; height:20px;
+      border-radius:999px; background:rgba(61,51,45,.72); color:#fff;
+      font-size:11px; line-height:1; display:flex; align-items:center; justify-content:center;
+      z-index:3; cursor:pointer;
+    }
+    .preset .delArt:hover { background:#b32d2e; }
+    .artUploadBar {
+      display:flex; gap:6px; align-items:center; flex-wrap:wrap;
+      margin:0 0 8px; padding:8px; border-radius:12px;
+      background:#fff; border:1px dashed #c8b8a3;
+    }
+    .artUploadBar select {
+      flex:1; min-width:115px; border:1px solid var(--line); border-radius:10px;
+      padding:6px 8px; font:600 11px system-ui, sans-serif; color:var(--ink); background:#fffefc;
+    }
+    .artUploadBtn {
+      display:inline-flex; align-items:center; justify-content:center; gap:4px;
+      background:var(--green); color:#fff; padding:7px 11px; border-radius:10px;
+      font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap; margin:0;
+    }
+    .artUploadBtn:hover { filter:brightness(1.06); }
     .preset img { width:100%; height:64px; object-fit:contain; pointer-events:none; }
     .preset .emojiIcon { font-size:28px; height:64px; display:flex; align-items:center; justify-content:center; pointer-events:none; }
     .preset b { font-size:10.5px; line-height:1.15; pointer-events:none; }
@@ -280,6 +303,16 @@
       <div id="preview3d"></div>
       <div class="previewBadge" id="previewBadge">360° Preview</div>
       <div class="previewHint">Drag to orbit 360°</div>
+    </div>
+
+    <div class="artUploadBar hidden" id="artUploadBar">
+      <select id="artStyle" title="รูปแบบของตกแต่ง Artwork">
+        <option value="acrylic">Acrylic Charm (อะคริลิกใส)</option>
+        <option value="pendant">Illustrated Pendant (เหรียญทอง)</option>
+        <option value="framed">Framed Artwork (กรอบไม้)</option>
+        <option value="sticker">Sticker Ornament (สติกเกอร์)</option>
+      </select>
+      <label class="artUploadBtn">＋ เพิ่มรูป Artwork<input id="artUpload" type="file" accept="image/*" multiple hidden></label>
     </div>
 
     <div class="gallery" id="gallery"></div>
@@ -620,8 +653,12 @@
         return createPhotoOrnament({ ...data, kind: item.id });
       }
       let model;
-      if (item.type === 'artwork') {
-        model = await createArtworkOrnament(item);
+      if (item.type === 'artwork' || data.artworkData) {
+        model = await createArtworkOrnament({
+          ...item,
+          artworkPath: data.artworkData || item.artworkPath,
+          style: data.artworkStyle || item.style || 'acrylic',
+        });
       } else {
         model = await assetManager.createInstance(item.glbPath, { scale: item.recommendedScale || 1.0 });
       }
@@ -765,6 +802,7 @@
     }
 
     function renderGalleryGrid() {
+      $('artUploadBar').classList.toggle('hidden', activeCategory !== 'nompong-artwork');
       $('gallery').replaceChildren();
       const items = catalog.getByCategory(activeCategory);
       items.forEach((item) => {
@@ -773,6 +811,24 @@
         btn.className = 'preset' + (currentKind === item.id ? ' active' : '');
         btn.dataset.kind = item.id;
         btn.title = item.displayName;
+        if (item.isCustom) {
+          const del = document.createElement('span');
+          del.className = 'delArt';
+          del.textContent = '×';
+          del.title = 'ลบ Artwork นี้ออกจากคลัง';
+          del.addEventListener('pointerdown', (e) => e.stopPropagation());
+          del.addEventListener('click', (e) => {
+            e.stopPropagation();
+            catalog.removeCustomArtwork(item.id);
+            if (currentKind === item.id) {
+              const first = catalog.getByCategory('nompong-artwork')[0];
+              if (first) selectPreset(first.id);
+            }
+            renderGalleryGrid();
+            notify('ลบ Artwork ออกจากคลังแล้ว');
+          });
+          btn.append(del);
+        }
         if (item.thumbnailPath) {
           const img = document.createElement('img');
           img.src = item.thumbnailPath;
@@ -801,6 +857,7 @@
     function updateSelectionUI() {
       document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.kind === currentKind));
       const item = catalog.resolve(currentKind, true);
+      if (item.isCustom && item.style) $('artStyle').value = item.style;
       $('selectedLabel').textContent = item.displayName + (editingIndex >= 0 ? ' · Edit' : '');
       $('newItem').classList.toggle('hidden', editingIndex < 0);
       const needsPhoto = !!item.needsPhoto;
@@ -948,6 +1005,55 @@
       previewRenderer.resize();
     });
 
+    // Upload custom Artwork images (PNG/WebP/JPG, preserves transparency & aspect ratio!)
+    $('artUpload').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const style = $('artStyle').value || 'acrylic';
+      let lastAdded = null;
+      for (const file of files) {
+        try {
+          const bmp = await createImageBitmap(file);
+          const maxSide = 640;
+          const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+          const w = Math.max(1, Math.round(bmp.width * scale));
+          const h = Math.max(1, Math.round(bmp.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+          bmp.close();
+          const dataUrl = c.toDataURL('image/png');
+          const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Custom Artwork';
+          const added = catalog.addCustomArtwork({ displayName: baseName, style, dataUrl });
+          if (!added) {
+            notify('พื้นที่จัดเก็บเบราว์เซอร์เต็ม ลองลบรูปเก่าบางชิ้นก่อน');
+            break;
+          }
+          lastAdded = added;
+        } catch {
+          notify(`เปิดไฟล์ ${file.name} ไม่ได้`);
+        }
+      }
+      e.target.value = '';
+      if (lastAdded) {
+        activeCategory = 'nompong-artwork';
+        renderCategoryTabs();
+        renderGalleryGrid();
+        selectPreset(lastAdded.id);
+        notify(`เพิ่ม Artwork "${lastAdded.displayName}" เข้าคลังแล้ว`);
+      }
+    };
+
+    // Changing style dropdown updates currently selected custom artwork immediately!
+    $('artStyle').onchange = () => {
+      const item = catalog.resolve(currentKind, true);
+      if (item && item.isCustom) {
+        catalog.updateCustomArtworkStyle(item.id, $('artStyle').value);
+        void updateLive3DPreview();
+        void refreshEditedOrnamentOnTree();
+      }
+    };
+
     $('photo').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
       try {
@@ -977,6 +1083,8 @@
         wish: wishVal,
         customText: Boolean(nameVal || wishVal),
         photo: item.needsPhoto ? currentPhoto : '',
+        artworkData: item.isCustom ? item.artworkPath : (store.decorations[editingIndex].artworkData || ''),
+        artworkStyle: item.isCustom ? item.style : (store.decorations[editingIndex].artworkStyle || ''),
         h: +$('height').value,
         a: +$('angle').value,
         size: +$('size').value,
@@ -1046,6 +1154,8 @@
           wish: wishVal,
           customText: Boolean(nameVal || wishVal),
           photo: item.needsPhoto ? currentPhoto : '',
+          artworkData: item.isCustom ? item.artworkPath : '',
+          artworkStyle: item.isCustom ? item.style : '',
           h: +$('height').value,
           a: +$('angle').value,
           size: +$('size').value,
