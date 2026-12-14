@@ -41,6 +41,26 @@
       text-shadow:0 2px 10px rgba(0,0,0,.22);
       backdrop-filter:blur(6px);
     }
+    .bgPicker {
+      display:inline-flex; align-items:center; gap:7px; margin-top:9px;
+      background:rgba(255,250,244,.82); backdrop-filter:blur(8px);
+      padding:5px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.6); box-shadow:0 8px 24px rgba(0,0,0,.12);
+    }
+    .bgPicker span { font-size:10px; font-weight:800; color:#4b3e36; letter-spacing:.5px; margin-right:2px; }
+    .bgSwatch {
+      width:24px; height:24px; border-radius:999px; padding:0;
+      border:2px solid rgba(255,255,255,.85); box-shadow:0 2px 8px rgba(0,0,0,.22);
+      transition:transform .14s ease, box-shadow .14s ease;
+    }
+    .bgSwatch:hover { transform:scale(1.12); }
+    .bgSwatch.active {
+      transform:scale(1.16);
+      border-color:#ffdf8a;
+      box-shadow:0 0 0 2.5px #204936, 0 4px 12px rgba(0,0,0,.3);
+    }
+    body.dark-scene .stats { color:#f7ede0; text-shadow:0 2px 14px rgba(0,0,0,.48); }
+    body.dark-scene .hint { background:rgba(16,32,42,.72); color:#e7eff5; border:1px solid rgba(255,255,255,.16); }
     .benchBox {
       position:fixed; left:16px; top:98px; z-index:200;
       background:rgba(16,34,28,.94); color:#f3e8d4; border-radius:14px;
@@ -274,8 +294,10 @@
     <div>
       <div class="brand">CHRISTMAS TOGETHER<small>HOLIDAY ORNAMENT STUDIO</small></div>
       <div class="themePill">✦ Deploy Your Dream</div>
+      <div class="bgPicker" id="bgPicker" aria-label="เลือกพื้นหลังฉาก"><span>ฉากหลัง</span></div>
     </div>
     <div class="actions">
+      <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG">📷 บันทึกรูป</button>
       <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks">✦ 3D Gallery</a>
       <button class="iconBtn textBtn" id="openQR" title="Open unaltered full-resolution QR code">▣ QR</button>
       <button class="iconBtn" id="home" title="มุมเริ่มต้น">⌂</button>
@@ -382,6 +404,7 @@
     import { PreviewRenderer } from './js/previewRenderer.js';
     import { createArtworkOrnament } from './js/artworkOrnaments.js';
     import { createPhotoOrnament, createGiftTagPlaque } from './js/photoOrnaments.js';
+    import { SCENE_THEMES, createBackdropTexture } from './js/backgrounds.js';
 
     const $ = (id) => document.getElementById(id);
     const TAU = Math.PI * 2;
@@ -429,7 +452,8 @@
     controls.minPolarAngle = 0.13;
     controls.update();
 
-    scene.add(new THREE.HemisphereLight(0xffecd4, 0x7e9088, 1.85));
+    const hemiLight = new THREE.HemisphereLight(0xffecd4, 0x7e9088, 1.85);
+    scene.add(hemiLight);
     const keyLight = new THREE.DirectionalLight(0xffdeb8, 2.7);
     keyLight.position.set(-10, 16, 7);
     scene.add(keyLight);
@@ -618,12 +642,14 @@
     }
     scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(stringPoints), new THREE.LineBasicMaterial({ color: 0x2a3d30 })));
 
+    const rockMeshes = [];
     for (let i = 0; i < 18; i++) {
       const a = i * TAU / 18, r = 3.4 + rnd() * 0.35;
       const rock = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 + rnd() * 0.3, 1), new THREE.MeshStandardMaterial({ color: i % 3 ? 0xe3d5c8 : 0xc8b6a4, roughness: 1 }));
       rock.position.set(Math.cos(a) * r, 0.12, Math.sin(a) * r);
       rock.scale.set(1.25, 0.52, 1); rock.rotation.y = a;
       scene.add(rock);
+      rockMeshes.push(rock);
     }
 
     const snowGeo = new THREE.BufferGeometry();
@@ -636,6 +662,109 @@
     snowGeo.setAttribute('position', new THREE.BufferAttribute(snowArr, 3));
     const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xfff9ef, size: 0.08, transparent: true, opacity: 0.85, map: glowTex, depthWrite: false }));
     scene.add(snow);
+
+    // 4 Switchable Holiday Scene Backdrops + Matched 3D Atmosphere
+    const BG_THEME_KEY = 'christmas-bg-theme';
+    const backdropCache = new Map();
+    let currentBgTheme = localStorage.getItem(BG_THEME_KEY) || 'nordic-sunset';
+
+    function applySceneTheme(themeId) {
+      const theme = SCENE_THEMES.find((t) => t.id === themeId) || SCENE_THEMES[0];
+      currentBgTheme = theme.id;
+      try { localStorage.setItem(BG_THEME_KEY, theme.id); } catch {}
+
+      if (!backdropCache.has(theme.id)) {
+        backdropCache.set(theme.id, createBackdropTexture(theme.id, 1600, 900));
+      }
+      scene.background = backdropCache.get(theme.id);
+      ground.material.color.setHex(theme.groundColor);
+      rockMeshes.forEach((rk, i) => rk.material.color.setHex(theme.rockColors[i % 2]));
+      hemiLight.color.setHex(theme.hemiSky);
+      hemiLight.groundColor.setHex(theme.hemiGround);
+      hemiLight.intensity = theme.hemiIntensity;
+      keyLight.color.setHex(theme.keyColor);
+      keyLight.intensity = theme.keyIntensity;
+      fillLight.color.setHex(theme.fillColor);
+      fillLight.intensity = theme.fillIntensity;
+      scene.environmentIntensity = theme.envIntensity;
+      renderer.toneMappingExposure = theme.exposure;
+      snow.material.color.setHex(theme.snowColor);
+      document.body.classList.toggle('dark-scene', !!theme.darkUI);
+
+      document.querySelectorAll('.bgSwatch').forEach((b) => {
+        b.classList.toggle('active', b.dataset.theme === theme.id);
+      });
+    }
+
+    function buildBgPicker() {
+      const picker = $('bgPicker');
+      SCENE_THEMES.forEach((theme) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bgSwatch';
+        btn.dataset.theme = theme.id;
+        btn.style.background = theme.swatch;
+        btn.title = `พื้นหลัง: ${theme.label}`;
+        btn.setAttribute('aria-label', `เปลี่ยนพื้นหลังเป็น ${theme.label}`);
+        btn.onclick = () => {
+          applySceneTheme(theme.id);
+          notify(`เปลี่ยนพื้นหลังเป็น ${theme.label}`);
+        };
+        picker.append(btn);
+      });
+      applySceneTheme(currentBgTheme);
+    }
+    buildBgPicker();
+
+    // High-Resolution Tree Keepsake PNG Export (captures active sky backdrop + 3D tree without UI clutter)
+    function exportTreePhoto() {
+      const prevMarker = marker.visible;
+      marker.visible = false;
+      renderer.render(scene, camera);
+
+      const glCanvas = renderer.domElement;
+      const w = glCanvas.width;
+      const h = glCanvas.height;
+      const out = document.createElement('canvas');
+      out.width = w;
+      out.height = h;
+      const ctx = out.getContext('2d');
+      ctx.drawImage(glCanvas, 0, 0, w, h);
+
+      // Subtle festive keepsake signature in bottom-left corner
+      const pad = Math.round(Math.min(w, h) * 0.035);
+      const scale = Math.max(0.85, Math.min(1.6, w / 1280));
+      const dark = document.body.classList.contains('dark-scene');
+      ctx.save();
+      ctx.fillStyle = dark ? 'rgba(12, 24, 30, 0.56)' : 'rgba(32, 73, 54, 0.84)';
+      ctx.strokeStyle = 'rgba(255, 232, 175, 0.58)';
+      ctx.lineWidth = 2 * scale;
+      const boxW = Math.round(335 * scale);
+      const boxH = Math.round(74 * scale);
+      const bx = pad;
+      const by = h - pad - boxH;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 18 * scale);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff8ec';
+      ctx.font = `900 ${Math.round(18 * scale)}px Inter, system-ui, sans-serif`;
+      ctx.fillText('CHRISTMAS TOGETHER', bx + 18 * scale, by + 30 * scale);
+      ctx.fillStyle = '#ffdf8e';
+      ctx.font = `800 ${Math.round(15 * scale)}px Georgia, serif`;
+      ctx.fillText('✦ DEPLOY YOUR DREAM', bx + 18 * scale, by + 56 * scale);
+      ctx.restore();
+
+      marker.visible = prevMarker;
+
+      const a = document.createElement('a');
+      a.download = `christmas-together-deploy-your-dream-${currentBgTheme}.png`;
+      a.href = out.toDataURL('image/png');
+      a.click();
+      notify('บันทึกรูปภาพต้นคริสต์มาสเรียบร้อยแล้ว 🎄');
+    }
+    $('exportPhoto').onclick = exportTreePhoto;
 
     // Stage 2 Modular Asset Manager, Catalog & Single Shared 360° PreviewRenderer
     const assetManager = new AssetManager();
