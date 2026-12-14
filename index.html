@@ -89,17 +89,34 @@
 
     #panel {
       position:fixed; right:14px; top:76px; bottom:76px; width:348px;
+      min-width:280px; max-width:min(760px, calc(100vw - 28px));
       background:var(--paper); backdrop-filter: blur(10px);
       border:1px solid rgba(255,255,255,.55); border-radius:20px;
       box-shadow:0 24px 80px rgba(75,47,25,.18); z-index:15;
-      overflow:auto; padding:14px;
+      overflow:hidden; display:flex; flex-direction:column;
     }
+    #panelBody {
+      flex:1; overflow:auto; padding:14px 14px 14px 18px;
+    }
+    #panelResizer {
+      position:absolute; left:0; top:0; bottom:0; width:12px;
+      cursor:ew-resize; z-index:6; touch-action:none;
+      display:flex; align-items:center; justify-content:center;
+    }
+    #panelResizer::after {
+      content:''; width:4px; height:44px; border-radius:999px;
+      background:rgba(122,106,97,.28); transition:background .15s, height .15s;
+    }
+    #panelResizer:hover::after, #panel.resizing #panelResizer::after {
+      background:rgba(32,73,54,.72); height:64px;
+    }
+    #panel.resizing { user-select:none; }
     #panel[hidden], #info[hidden], #qrModal[hidden], #placementBar[hidden], #dragGhost[hidden], #toast[hidden] { display:none !important; }
     #panel h2 { font:22px/1.1 Georgia, serif; margin:2px 0 4px; }
     .close { float:right; width:32px; height:32px; background:white; box-shadow:0 6px 18px rgba(0,0,0,.08); }
 
     .catTabs {
-      display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; margin:8px 0 10px;
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(110px, 1fr)); gap:6px; margin:8px 0 10px;
     }
     .catTab {
       padding:7px 8px; border-radius:11px; background:#fff; border:1px solid var(--line);
@@ -123,7 +140,12 @@
       padding:2px 7px; border-radius:999px; font-size:9px; pointer-events:none;
     }
 
-    .gallery { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px; max-height:245px; overflow:auto; padding-right:2px; }
+    .gallery {
+      display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr));
+      gap:7px; height:245px; min-height:115px; max-height:62vh;
+      overflow:auto; resize:vertical; padding:2px 4px 6px 2px;
+      border-bottom:1px dashed var(--line);
+    }
     .preset {
       padding:5px 4px 7px; background:#fffdf9; border:1px solid var(--line);
       border-radius:12px; text-align:center; color:#564a43; min-height:94px;
@@ -246,9 +268,11 @@
   </footer>
 
   <section id="panel" hidden>
+    <div id="panelResizer" title="ลากซ้าย-ขวาเพื่อขยายความกว้าง (ดับเบิลคลิกเพื่อรีเซ็ต)"></div>
+    <div id="panelBody">
     <button class="close pill" id="close" title="พับแถบด้านข้าง">›</button>
     <h2>Ornament Library</h2>
-    <p class="muted" style="margin:2px 0 6px">ลากไปวางบนต้นไม้ หรือหมุนดู 360° ก่อนแขวน</p>
+    <p class="muted" style="margin:2px 0 6px">ลากไปวางบนต้นไม้ · ลากขอบซ้ายเพื่อขยายแผง</p>
 
     <div class="catTabs" id="catTabs"></div>
 
@@ -282,6 +306,7 @@
         <label>ความสูง <input id="height" type="range" min="0.14" max="0.88" step="0.01" value="0.46"></label>
         <label>รอบต้นไม้ <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0"></label>
       </details>
+    </div>
     </div>
   </section>
 
@@ -882,6 +907,46 @@
     $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+
+    // Mouse / touch drag-to-resize for Ornament Library sidebar width
+    const PANEL_WIDTH_KEY = 'christmas-panel-width';
+    const panelEl = $('panel');
+    const resizerEl = $('panelResizer');
+    const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+    if (Number.isFinite(savedWidth) && savedWidth >= 280 && savedWidth <= 760) {
+      panelEl.style.width = `${savedWidth}px`;
+    }
+    let resizeDrag = null;
+    resizerEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      resizeDrag = { id: e.pointerId, startX: e.clientX, startW: panelEl.getBoundingClientRect().width };
+      panelEl.classList.add('resizing');
+      resizerEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    resizerEl.addEventListener('pointermove', (e) => {
+      if (!resizeDrag || e.pointerId !== resizeDrag.id) return;
+      const maxW = Math.min(760, window.innerWidth - 28);
+      const nextW = Math.round(Math.min(maxW, Math.max(280, resizeDrag.startW + (resizeDrag.startX - e.clientX))));
+      panelEl.style.width = `${nextW}px`;
+      previewRenderer.resize();
+    });
+    function endPanelResize(e) {
+      if (!resizeDrag || e.pointerId !== resizeDrag.id) return;
+      resizeDrag = null;
+      panelEl.classList.remove('resizing');
+      if (resizerEl.hasPointerCapture(e.pointerId)) resizerEl.releasePointerCapture(e.pointerId);
+      try { localStorage.setItem(PANEL_WIDTH_KEY, String(Math.round(panelEl.getBoundingClientRect().width))); } catch {}
+      previewRenderer.resize();
+    }
+    resizerEl.addEventListener('pointerup', endPanelResize);
+    resizerEl.addEventListener('pointercancel', endPanelResize);
+    resizerEl.addEventListener('dblclick', () => {
+      panelEl.style.width = '348px';
+      try { localStorage.removeItem(PANEL_WIDTH_KEY); } catch {}
+      previewRenderer.resize();
+    });
 
     $('photo').onchange = async (e) => {
       const file = e.target.files[0]; if (!file) return;
