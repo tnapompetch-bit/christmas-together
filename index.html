@@ -316,6 +316,8 @@
         <img id="preview" class="previewCircle" alt="preview">
         <div class="muted" id="previewNote"></div>
       </div>
+      <label>ชื่อ</label><input id="name" type="text" maxlength="45" placeholder="พิมพ์ชื่อ เช่น INK">
+      <label>คำอวยพร</label><textarea id="wish" maxlength="240" placeholder="พิมพ์คำอวยพร เช่น ขอให้เป็นปีที่ดี"></textarea>
       <label>ขนาด <input id="size" type="range" min="0.65" max="2.2" step="0.05" value="1.05"></label>
       <label>หมุนมุมของตกแต่ง (Rotation) <input id="rotY" type="range" min="-3.14" max="3.14" step="0.05" value="0"></label>
       <button id="pickPosition" class="pill">◎ คลิกเลือกตำแหน่งบนต้นไม้</button>
@@ -325,9 +327,7 @@
       <p id="status" class="muted" role="status"></p>
 
       <details id="advanced">
-        <summary>ชื่อ / คำอวยพร / ปรับตำแหน่งละเอียด</summary>
-        <label>ชื่อ</label><input id="name" type="text" maxlength="45" placeholder="ชื่อพนักงาน">
-        <label>คำอวยพร</label><textarea id="wish" maxlength="240" placeholder="Happy holidays!"></textarea>
+        <summary>ปรับตำแหน่งละเอียด (ความสูง / รอบต้นไม้)</summary>
         <label>ความสูง <input id="height" type="range" min="0.14" max="0.88" step="0.01" value="0.46"></label>
         <label>รอบต้นไม้ <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0"></label>
       </details>
@@ -369,7 +369,7 @@
     import { OrnamentCatalog, CATEGORIES } from './js/ornamentCatalog.js';
     import { PreviewRenderer } from './js/previewRenderer.js';
     import { createArtworkOrnament } from './js/artworkOrnaments.js';
-    import { createPhotoOrnament } from './js/photoOrnaments.js';
+    import { createPhotoOrnament, createGiftTagPlaque } from './js/photoOrnaments.js';
 
     const $ = (id) => document.getElementById(id);
     const TAU = Math.PI * 2;
@@ -665,17 +665,30 @@
       if (PHOTO_KINDS.has(data.kind) || item.type === 'photo') {
         return createPhotoOrnament({ ...data, kind: PHOTO_KINDS.has(data.kind) ? data.kind : item.id });
       }
+      let model;
       if (item.type === 'artwork') {
-        return createArtworkOrnament(item);
-      }
-      if (devDraftMode && item.type === 'glb' && item.glbPath) {
+        model = await createArtworkOrnament(item);
+      } else if (devDraftMode && item.type === 'glb' && item.glbPath) {
         try {
-          return await assetManager.createInstance(item.glbPath, { scale: item.recommendedScale || 1.0 });
+          model = await assetManager.createInstance(item.glbPath, { scale: item.recommendedScale || 1.0 });
         } catch (err) {
           console.warn('GLB load failed, using fallback:', item.glbPath, err);
+          model = makeLegacyFallback(data.kind, idx);
+        }
+      } else {
+        model = makeLegacyFallback(data.kind, idx);
+      }
+      // Attach a hanging Name/Wish gift tag plaque whenever the user explicitly sets custom text
+      if (data.customText && (data.name || data.wish)) {
+        const tag = createGiftTagPlaque(data.name, data.wish);
+        if (tag) {
+          const box = new THREE.Box3().setFromObject(model);
+          const bottomY = Number.isFinite(box.min.y) ? box.min.y : -1.15;
+          tag.position.set(0, bottomY - 0.16, 0.10);
+          model.add(tag);
         }
       }
-      return makeLegacyFallback(data.kind, idx);
+      return model;
     }
 
     function setIndexRecursive(root, idx) {
@@ -800,11 +813,14 @@
     async function updateLive3DPreview() {
       const item = catalog.resolve(currentKind, devDraftMode);
       const origin = getAssetOrigin(item);
+      const nameVal = $('name').value.trim();
+      const wishVal = $('wish').value.trim();
       const previewModel = await makeOrnamentModel({
         kind: currentKind,
         photo: currentPhoto,
-        name: $('name').value.trim(),
-        wish: $('wish').value.trim(),
+        name: nameVal,
+        wish: wishVal,
+        customText: Boolean(nameVal || wishVal),
         size: 1.0,
       }, 0);
       previewRenderer.setModel(previewModel);
@@ -1017,14 +1033,75 @@
         currentPhoto = c.toDataURL('image/jpeg', 0.88);
         applyPreview(currentPhoto);
         void updateLive3DPreview();
+        void refreshEditedOrnamentOnTree();
       } catch { $('status').textContent = 'เปิดรูปนี้ไม่ได้'; }
     };
 
-    // Live rotation update while editing existing item
+    // Live sync helper: updates 360° preview immediately, and live-updates the currently selected/placed ornament on the tree!
+    let liveSyncTimer = null;
+    async function refreshEditedOrnamentOnTree() {
+      if (editingIndex < 0 || !store.decorations[editingIndex]) return;
+      const item = catalog.resolve(currentKind, devDraftMode);
+      const nameVal = $('name').value.trim();
+      const wishVal = $('wish').value.trim();
+      const updated = {
+        ...store.decorations[editingIndex],
+        kind: item.id,
+        name: nameVal,
+        wish: wishVal,
+        customText: Boolean(nameVal || wishVal),
+        photo: item.needsPhoto ? currentPhoto : '',
+        h: +$('height').value,
+        a: +$('angle').value,
+        size: +$('size').value,
+        rotY: +$('rotY').value,
+      };
+      store.decorations[editingIndex] = updated;
+      // Rebuild just this single ornament slot cleanly on the tree
+      const oldRoot = objects[editingIndex];
+      if (oldRoot) {
+        scene.remove(oldRoot);
+        AssetManager.disposeInstance(oldRoot);
+      }
+      const { root, swing } = await createOrnamentObject(updated, editingIndex);
+      objects[editingIndex] = root;
+      swingGroups[editingIndex] = swing;
+      persist();
+    }
+
+    function scheduleLiveTextSync() {
+      clearTimeout(liveSyncTimer);
+      liveSyncTimer = setTimeout(async () => {
+        await updateLive3DPreview();
+        await refreshEditedOrnamentOnTree();
+      }, 160);
+    }
+
+    $('name').addEventListener('input', scheduleLiveTextSync);
+    $('wish').addEventListener('input', scheduleLiveTextSync);
+    $('size').addEventListener('input', scheduleLiveTextSync);
+    $('height').addEventListener('input', () => {
+      if (editingIndex >= 0 && objects[editingIndex]) {
+        const pos = { h: +$('height').value, a: +$('angle').value };
+        moveRoot(objects[editingIndex], pos, +$('rotY').value);
+        Object.assign(store.decorations[editingIndex], pos);
+        persist();
+      }
+    });
+    $('angle').addEventListener('input', () => {
+      if (editingIndex >= 0 && objects[editingIndex]) {
+        const pos = { h: +$('height').value, a: +$('angle').value };
+        moveRoot(objects[editingIndex], pos, +$('rotY').value);
+        Object.assign(store.decorations[editingIndex], pos);
+        persist();
+      }
+    });
     $('rotY').oninput = () => {
       if (editingIndex >= 0 && objects[editingIndex]) {
         const d = store.decorations[editingIndex];
-        objects[editingIndex].rotation.y = d.a + (+$('rotY').value);
+        d.rotY = +$('rotY').value;
+        objects[editingIndex].rotation.y = d.a + d.rotY;
+        persist();
       }
     };
 
@@ -1035,10 +1112,13 @@
       if (item.needsPhoto && !currentPhoto) { $('status').textContent = 'เลือกรูปพนักงานก่อนแขวน'; notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
       busy = true; $('add').disabled = true;
       try {
+        const nameVal = $('name').value.trim();
+        const wishVal = $('wish').value.trim();
         const payload = {
           kind: item.id,
-          name: $('name').value.trim() || (item.category === 'nompong-3d' ? item.displayName : ''),
-          wish: $('wish').value.trim(),
+          name: nameVal || (item.category === 'nompong-3d' ? item.displayName : ''),
+          wish: wishVal,
+          customText: Boolean(nameVal || wishVal),
           photo: item.needsPhoto ? currentPhoto : '',
           h: +$('height').value,
           a: +$('angle').value,
@@ -1046,15 +1126,19 @@
           rotY: +$('rotY').value,
         };
         const editing = editingIndex >= 0;
-        if (editing) store.decorations[editingIndex] = payload;
-        else store.decorations.push(payload);
+        if (editing) {
+          store.decorations[editingIndex] = payload;
+        } else {
+          store.decorations.push(payload);
+          // Stay focused on the newly placed ornament so editing name/wish/size right afterward updates it live!
+          editingIndex = store.decorations.length - 1;
+        }
         await rebuild();
         persist();
-        editingIndex = -1;
-        $('add').textContent = 'แขวนบนต้นไม้';
+        $('add').textContent = '✓ บันทึกการแก้ไข';
         updateSelectionUI();
         $('info').hidden = true;
-        notify(editing ? 'แก้ไข ornament แล้ว' : `แขวน ${item.displayName} แล้ว`);
+        notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว (พิมพ์ชื่อ/คำอวยพรเพิ่มได้ทันที)`);
         return true;
       } finally { busy = false; $('add').disabled = false; }
     }
