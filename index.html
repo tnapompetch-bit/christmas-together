@@ -32,11 +32,13 @@
     .brand { font-size:23px; font-weight:900; line-height:1; letter-spacing:-.5px; text-shadow:0 3px 20px rgba(0,0,0,.14); }
     .brand small { display:block; font-size:10px; letter-spacing:2.4px; opacity:.95; margin-top:6px; font-weight:600; }
     .themePill {
-      display:inline-flex; align-items:center; gap:6px; margin-top:9px;
-      background:linear-gradient(135deg, rgba(32,73,54,.88), rgba(45,98,74,.86));
-      color:#fce8bc; padding:5px 13px; border-radius:999px;
-      font:700 11px/1.1 Georgia, serif; letter-spacing:1.3px; text-transform:uppercase;
-      border:1px solid rgba(252,232,188,.45); box-shadow:0 8px 24px rgba(0,0,0,.14);
+      display:inline-flex; align-items:center; gap:8px; margin-top:10px;
+      background:linear-gradient(135deg, rgba(28,68,49,.92), rgba(48,104,78,.9));
+      color:#ffedc2; padding:9px 20px; border-radius:999px;
+      font:800 18px/1.1 Georgia, serif; letter-spacing:1.6px; text-transform:uppercase;
+      border:1.5px solid rgba(255,232,175,.65);
+      box-shadow:0 10px 30px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.22);
+      text-shadow:0 2px 10px rgba(0,0,0,.22);
       backdrop-filter:blur(6px);
     }
     .benchBox {
@@ -250,6 +252,7 @@
     @media (max-width: 780px) {
       header, footer { left:14px; right:14px; }
       .brand { font-size:18px; }
+      .themePill { font-size:13px; padding:6px 14px; letter-spacing:1.1px; }
       .hint { display:none; }
       .stats { gap:14px; }
       .stats b { font-size:26px; }
