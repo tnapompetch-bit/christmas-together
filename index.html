@@ -94,7 +94,7 @@
 #notice:empty{display:none}#panel.dragging{pointer-events:none;opacity:.38}#world.dragging canvas{cursor:grabbing}
 #panel #status{min-height:18px;margin:6px 0;font-size:11px}#panel .previewCircle{width:42px;height:42px}
 @media(max-width:780px){#panel{top:68px;bottom:70px;right:8px;width:min(260px,70vw);padding:10px}#panel .preset img{height:60px}#panel .preset{min-height:80px}#panel.dragging{transform:translateX(110%);opacity:0}.brand small{letter-spacing:1px;font-size:8px}#toast{top:72px}#panel h2{font-size:20px}}
-</style>
+#world.moving canvas{cursor:grabbing}#world.hover-ornament canvas{cursor:grab}</style>
   <script type="importmap">{
     "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -118,7 +118,7 @@
       <div><b id="total">0</b><small>TEAM MEMBERS</small></div>
       <div><b id="decorTotal">0</b><small>ORNAMENTS / 50</small></div>
     </div>
-    <div class="hint">ลากเพื่อหมุน · Scroll เพื่อซูม · คลิกของตกแต่งเพื่อดูรายละเอียด</div>
+    <div class="hint">ลากของตกแต่งเพื่อย้าย · ลากพื้นที่ว่างเพื่อหมุน · Scroll เพื่อซูม</div>
     <button class="cta pill" id="open" aria-controls="panel" aria-expanded="false">☰ Ornament Library</button>
   </footer>
 
@@ -1005,7 +1005,7 @@
       previewObject=obj;
     }
     function startLibraryDrag(e,kind,btn){
-      if(e.button!==0||busy||pickingPosition||dragState)return;
+      if(e.button!==0||busy||pickingPosition||dragState||treeDrag)return;
       dragState={id:e.pointerId,x:e.clientX,y:e.clientY,kind,btn,active:false,src:btn.querySelector('img')?.src};
       btn.setPointerCapture?.(e.pointerId);
     }
@@ -1046,6 +1046,75 @@
     }
     addEventListener('pointerup',e=>void finishLibraryDrag(e));
     addEventListener('pointercancel',e=>void finishLibraryDrag(e,true));
+    // Move an existing ornament directly, without rebuilding the scene or changing its photo.
+    let treeDrag=null;
+    function ornamentAt(x,y){
+      const rect=renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1),camera);
+      const hit=raycaster.intersectObjects(objects,true)[0];
+      const foliage=raycaster.intersectObject(pickSurface,false)[0];
+      if(!hit||(foliage&&hit.distance>foliage.distance+.35))return null;
+      const idx=hit.object.userData.idx;
+      return Number.isInteger(idx)&&store.decorations[idx]&&objects[idx]?{idx,root:objects[idx]}:null;
+    }
+    function moveRoot(root,pos){
+      const y=.72+pos.h*8.08,r=3.25*Math.pow(1-y/9.25,.83)+.30;
+      root.position.set(Math.sin(pos.a)*r,y,Math.cos(pos.a)*r);root.rotation.y=pos.a;
+    }
+    function dragPosition(x,y,exact=false){
+      if(exact)return treePositionAt(x,y);
+      const rect=renderer.domElement.getBoundingClientRect();
+      if(x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
+      raycaster.setFromCamera(new THREE.Vector2((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1),camera);
+      const hit=raycaster.intersectObject(pickSurface,false)[0];if(!hit)return null;
+      const p=hit.point;
+      return {h:+THREE.MathUtils.clamp((p.y-.72)/8.08,.14,.88).toFixed(2),a:+((Math.atan2(p.x,p.z)+TAU)%TAU).toFixed(2)};
+    }
+    const treeCanvas=renderer.domElement;
+    treeCanvas.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary||busy||pickingPosition||dragState||treeDrag)return;
+      const hit=ornamentAt(e.clientX,e.clientY);if(!hit)return;
+      const item=store.decorations[hit.idx];
+      const center=hit.root.position.clone().project(camera),rect=treeCanvas.getBoundingClientRect();
+      treeDrag={...hit,id:e.pointerId,x:e.clientX,y:e.clientY,dx:rect.left+(center.x+1)*rect.width/2-e.clientX,dy:rect.top+(1-center.y)*rect.height/2-e.clientY,original:{h:item.h,a:item.a},active:false,auto:controls.autoRotate};
+      controls.enabled=false;controls.autoRotate=false;$('rotate').textContent='▶';
+      treeCanvas.setPointerCapture(e.pointerId);
+      // Capture before OrbitControls so grabbing an ornament never rotates the camera.
+      e.stopImmediatePropagation();e.preventDefault();
+    },true);
+    treeCanvas.addEventListener('pointermove',e=>{
+      const d=treeDrag;
+      if(!d){
+        if(!e.buttons&&!pickingPosition&&!dragState&&e.pointerType==='mouse'){
+          // Use the lightweight ornament meshes only on hover.
+          const rect=treeCanvas.getBoundingClientRect();raycaster.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);
+          $('world').classList.toggle('hover-ornament',!!raycaster.intersectObjects(objects,true)[0]);
+        }
+        return;
+      }
+      if(e.pointerId!==d.id)return;
+      e.stopImmediatePropagation();e.preventDefault();
+      if(!d.active&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<5)return;
+      d.active=true;$('info').hidden=true;$('world').classList.add('moving');
+      const pos=dragPosition(e.clientX+d.dx,e.clientY+d.dy);
+      if(pos){moveRoot(d.root,pos);showDragMarker(pos);}else{showDragMarker(null);}
+    },true);
+    function finishTreeDrag(e,cancel=false){
+      const d=treeDrag;if(!d||e.pointerId!==d.id)return;
+      treeDrag=null;controls.enabled=true;marker.visible=false;$('world').classList.remove('moving','hover-ornament');
+      if(treeCanvas.hasPointerCapture(e.pointerId))treeCanvas.releasePointerCapture(e.pointerId);
+      if(!d.active&&!cancel){pointerDown=[e.clientX,e.clientY];return;}
+      e.stopImmediatePropagation();pointerDown=null;
+      const under=document.elementFromPoint(e.clientX,e.clientY);
+      const pos=!cancel&&!under?.closest('#panel,header,footer,#placementBar,#info')?dragPosition(e.clientX+d.dx,e.clientY+d.dy,true):null;
+      if(!pos){moveRoot(d.root,d.original);if(!cancel)notify('คืนตำแหน่งเดิม — วางบนกิ่งต้นไม้');return;}
+      moveRoot(d.root,pos);Object.assign(store.decorations[d.idx],pos);
+      if(editingIndex===d.idx){$('height').value=pos.h;$('angle').value=pos.a;}
+      persist();notify('ย้าย ornament แล้ว');
+    }
+    treeCanvas.addEventListener('pointerup',e=>finishTreeDrag(e),true);
+    treeCanvas.addEventListener('pointercancel',e=>finishTreeDrag(e,true),true);
+    treeCanvas.addEventListener('lostpointercapture',e=>{if(treeDrag)finishTreeDrag(e,true)});
     renderer.domElement.addEventListener('pointerdown', (e) => pointerDown = [e.clientX, e.clientY]);
     renderer.domElement.addEventListener('pointerup', (e) => {
       if(!pointerDown || Math.hypot(e.clientX-pointerDown[0], e.clientY-pointerDown[1]) > 5) return;
@@ -1126,7 +1195,7 @@
       snowGeo.attributes.position.needsUpdate = true;
       bulbObjects.forEach((b, i) => b.material.emissiveIntensity = 1.5 + 0.8*Math.sin(t*1.5 + i));
       topperGroup.rotation.y = Math.atan2(camera.position.x,camera.position.z);
-      controls.update();
+      if(!treeDrag&&!dragState)controls.update();
       if(marker.visible)marker.quaternion.copy(camera.quaternion);
       renderer.render(scene, camera);
     }
