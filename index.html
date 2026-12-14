@@ -73,8 +73,6 @@
     }
     .preset.is-legacy { background:#f8f3ec; border-style:dashed; }
     .preset.is-legacy img { opacity:.68; filter:grayscale(.35); }
-    #people button { display:flex; align-items:center; justify-content:space-between; gap:6px; }
-    #people .pName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .previewBadge.legacy { background:rgba(135,76,28,.9); color:#fff2db; }
     .previewBadge.new3d { background:rgba(24,92,61,.9); color:#ecfff5; }
     .benchBox {
@@ -189,8 +187,6 @@
     .row { display:flex; gap:8px; flex-wrap:wrap; }
     details { margin-top:9px; border:1px solid var(--line); border-radius:13px; padding:9px 10px; background:white; }
     summary { cursor:pointer; font-size:12px; font-weight:700; color:#2b5541; }
-    #people { display:grid; grid-template-columns:1fr; gap:6px; margin-top:8px; max-height:160px; overflow:auto; }
-    #people button { text-align:left; padding:8px 10px; background:#fffefb; border:1px solid var(--line); color:#564b44; border-radius:10px; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     #pickPosition { width:100%; margin-top:6px; background:#e7f1ea; color:#214835; border:1px solid #a9c7b0; padding:10px; font-size:12px; font-weight:700; }
     #positionLabel { margin-top:5px; font-size:11px; color:#3d6850; }
     #status { min-height:16px; margin:6px 0 0; font-size:11px; }
@@ -336,27 +332,6 @@
         <label>รอบต้นไม้ <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0"></label>
       </details>
     </div>
-
-    <details>
-      <summary>★ ดาวยอดต้นไม้ / CTO Photo Star</summary>
-      <label class="uploadBox" style="margin-top:8px">อัปโหลดรูป CTO<input id="ctoPhoto" type="file" accept="image/*" hidden></label>
-      <div class="previewRow">
-        <img id="ctoPreview" class="previewCircle hidden" alt="CTO preview">
-        <small class="muted">รูปจะอยู่ตรงกลางดาวยอดต้นไม้</small>
-      </div>
-      <button class="subtle pill" id="clearCTO" style="margin-top:8px">ลบรูป CTO</button>
-    </details>
-
-    <details>
-      <summary>จัดการของตกแต่งบนต้นไม้ & Export/Import</summary>
-      <div id="people"></div>
-      <div class="row" style="margin-top:8px">
-        <button class="subtle pill" id="export">Export JSON</button>
-        <button class="subtle pill" id="import">Import JSON</button>
-        <input id="json" type="file" accept="application/json" hidden>
-      </div>
-      <p class="muted" style="font-size:10px;margin-top:8px">รูปและข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ถูกอัปโหลดขึ้นเซิร์ฟเวอร์</p>
-    </details>
   </section>
 
   <img id="dragGhost" alt="" hidden>
@@ -819,21 +794,6 @@
       }
       $('total').textContent = String(memberCount());
       $('decorTotal').textContent = String(store.decorations.length);
-      $('people').replaceChildren();
-      store.decorations.forEach((d, i) => {
-        const item = catalog.resolve(d.kind, devDraftMode);
-        const origin = getAssetOrigin(item);
-        const btn = document.createElement('button');
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'pName';
-        nameSpan.textContent = `${i + 1}. ${d.name || item.displayName}`;
-        const tag = document.createElement('span');
-        tag.className = `originTag ${origin.cls}`;
-        tag.textContent = origin.label;
-        btn.append(nameSpan, tag);
-        btn.onclick = () => editItem(i);
-        $('people').append(btn);
-      });
       rebuildTopStar();
     }
 
@@ -1058,27 +1018,6 @@
         applyPreview(currentPhoto);
         void updateLive3DPreview();
       } catch { $('status').textContent = 'เปิดรูปนี้ไม่ได้'; }
-    };
-
-    $('ctoPhoto').onchange = async (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      try {
-        const bmp = await createImageBitmap(file);
-        const c = document.createElement('canvas'); c.width = c.height = 512;
-        const k = Math.max(512 / bmp.width, 512 / bmp.height);
-        c.getContext('2d').drawImage(bmp, (512 - bmp.width * k) / 2, (512 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
-        bmp.close();
-        store.topStarPhoto = c.toDataURL('image/jpeg', 0.9);
-        $('ctoPreview').src = store.topStarPhoto;
-        $('ctoPreview').classList.remove('hidden');
-        rebuildTopStar();
-        persist();
-        $('total').textContent = String(memberCount());
-      } catch { $('status').textContent = 'อัปโหลดรูป CTO ไม่สำเร็จ'; }
-    };
-    $('clearCTO').onclick = () => {
-      store.topStarPhoto = ''; $('ctoPhoto').value = ''; $('ctoPreview').classList.add('hidden');
-      rebuildTopStar(); persist(); $('total').textContent = String(memberCount());
     };
 
     // Live rotation update while editing existing item
@@ -1370,32 +1309,6 @@
       controls.autoRotate = false;
     });
 
-    // Export / Import (V3 backward compatible!)
-    $('export').onclick = () => {
-      const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-      a.download = 'christmas-together-v3.json'; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    };
-    $('import').onclick = () => $('json').click();
-    $('json').onchange = async (e) => {
-      try {
-        const raw = JSON.parse(await e.target.files[0].text());
-        if (!raw || !Array.isArray(raw.decorations) || raw.decorations.length > MAX_ORNAMENTS) throw new Error('bad');
-        raw.decorations.forEach((d) => {
-          if (!catalog.isKnownKind(d.kind)) throw new Error('bad kind');
-          if (!Number.isFinite(d.h) || d.h < 0.14 || d.h > 0.88) throw new Error('bad h');
-          if (!Number.isFinite(d.a) || !Number.isFinite(d.size) || d.size < 0.6 || d.size > 3) throw new Error('bad size');
-        });
-        if (typeof raw.topStarPhoto !== 'string') raw.topStarPhoto = '';
-        store = raw;
-        if (store.topStarPhoto) { $('ctoPreview').src = store.topStarPhoto; $('ctoPreview').classList.remove('hidden'); }
-        else $('ctoPreview').classList.add('hidden');
-        await rebuild(); persist();
-      } catch { $('status').textContent = 'ไฟล์ไม่ถูกต้อง'; }
-      finally { e.target.value = ''; }
-    };
-
     window.addEventListener('resize', () => {
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
@@ -1512,10 +1425,6 @@
       renderCategoryTabs();
       renderGalleryGrid();
       store = loadStore();
-      if (store.topStarPhoto) {
-        $('ctoPreview').src = store.topStarPhoto;
-        $('ctoPreview').classList.remove('hidden');
-      }
       await rebuild();
       updateSelectionUI();
       if (innerWidth > 780) showPanel(true);
