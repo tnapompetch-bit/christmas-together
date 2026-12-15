@@ -182,7 +182,8 @@
       overflow:hidden; display:flex; flex-direction:column;
     }
     #panelBody {
-      flex:1; overflow:auto; padding:14px 14px 14px 18px;
+      flex:1; min-height:0; overflow:hidden; padding:14px 14px 14px 18px;
+      display:flex; flex-direction:column;
     }
     #panelResizer {
       position:absolute; left:0; top:0; bottom:0; width:12px;
@@ -227,10 +228,10 @@
     }
 
     .gallery {
+      flex:1; min-height:140px;
       display:grid; grid-template-columns:repeat(auto-fill, minmax(126px, 1fr));
-      gap:7px; height:245px; min-height:115px; max-height:62vh;
-      overflow:auto; resize:vertical; padding:2px 4px 6px 2px;
-      border-bottom:1px dashed var(--line);
+      grid-auto-rows:max-content; align-content:start;
+      gap:7px; overflow:auto; padding:2px 4px 6px 2px;
     }
     .preset {
       position:relative;
@@ -459,10 +460,11 @@
         gap:5px; margin:7px 0 8px;
       }
       .catTab { padding:7px 4px; font-size:10px; border-radius:10px; }
-      .previewStage { height:120px; margin-bottom:8px; border-radius:14px; }
+      .previewStage { height:120px; margin-bottom:8px; border-radius:14px; flex-shrink:0; }
       .gallery {
+        flex:1; min-height:0;
         grid-template-columns:repeat(3, minmax(0, 1fr));
-        gap:6px; height:255px; max-height:44dvh; resize:none;
+        gap:6px;
         -webkit-overflow-scrolling:touch;
       }
       .preset {
@@ -579,19 +581,21 @@
   <section id="panel" hidden>
     <div id="panelResizer" title="ลากซ้าย-ขวาเพื่อขยายความกว้าง (ดับเบิลคลิกเพื่อรีเซ็ต)"></div>
     <div id="panelBody">
-    <button class="close pill" id="close" title="พับคลังของตกแต่ง" aria-label="พับคลังของตกแต่ง">✕</button>
-    <h2>Ornament Library</h2>
-    <p class="muted" style="margin:2px 0 6px"><span class="desktopOnly">คลิกเพื่อแขวนบนต้นไม้ทันที หรือลากไปวางบนกิ่ง · ลากขอบซ้ายเพื่อขยายแผง</span><span class="mobileOnly">แตะของตกแต่งเพื่อแขวนบนต้นไม้ทันที แล้วเขียนคำอวยพรได้เลย 🎄</span></p>
+    <div style="flex-shrink:0">
+      <button class="close pill" id="close" title="พับคลังของตกแต่ง" aria-label="พับคลังของตกแต่ง">✕</button>
+      <h2>Ornament Library</h2>
+      <p class="muted" style="margin:2px 0 6px"><span class="desktopOnly">คลิกเพื่อแขวนบนต้นไม้ทันที หรือลากไปวางบนกิ่ง · ลากขอบซ้ายเพื่อขยายแผง</span><span class="mobileOnly">แตะของตกแต่งเพื่อแขวนบนต้นไม้ทันที แล้วเขียนคำอวยพรได้เลย 🎄</span></p>
+    </div>
 
-    <div class="catTabs" id="catTabs"></div>
+    <div class="catTabs" id="catTabs" style="flex-shrink:0"></div>
 
-    <div class="previewStage">
+    <div class="previewStage" style="flex-shrink:0">
       <div id="preview3d"></div>
       <div class="previewBadge" id="previewBadge">360° Preview</div>
       <div class="previewHint">Drag to orbit 360°</div>
     </div>
 
-    <div class="artUploadBar hidden" id="artUploadBar">
+    <div class="artUploadBar hidden" id="artUploadBar" style="flex-shrink:0">
       <select id="artStyle" title="รูปแบบของตกแต่ง Artwork">
         <option value="acrylic">Acrylic Charm (อะคริลิกใส)</option>
         <option value="pendant">Illustrated Pendant (เหรียญทอง)</option>
@@ -602,30 +606,6 @@
     </div>
 
     <div class="gallery" id="gallery"></div>
-
-    <div class="section" id="quickDetails">
-      <div class="sectionTitle" id="selectedLabel">Selected ornament</div>
-      <label id="photoBox" class="uploadBox hidden">＋ อัปโหลดรูปพนักงาน (อยู่เฉพาะในเครื่อง)<input id="photo" type="file" accept="image/*" hidden></label>
-      <div class="previewRow hidden" id="previewWrap">
-        <img id="preview" class="previewCircle" alt="preview">
-        <div class="muted" id="previewNote"></div>
-      </div>
-      <label>ชื่อ</label><input id="name" type="text" maxlength="45" placeholder="พิมพ์ชื่อ เช่น INK">
-      <label>คำอวยพร</label><textarea id="wish" maxlength="240" placeholder="พิมพ์คำอวยพร เช่น ขอให้เป็นปีที่ดี"></textarea>
-      <label>ขนาด <input id="size" type="range" min="0.65" max="2.2" step="0.05" value="1.05"></label>
-      <label>หมุนมุมของตกแต่ง (Rotation) <input id="rotY" type="range" min="-3.14" max="3.14" step="0.05" value="0"></label>
-      <button id="pickPosition" class="pill">◎ คลิกเลือกตำแหน่งบนต้นไม้</button>
-      <div id="positionLabel"></div>
-      <button class="primary pill" id="add">แขวนบนต้นไม้</button>
-      <button id="newItem" class="subtle pill hidden" style="width:100%;margin-top:6px">＋ เพิ่มชิ้นใหม่</button>
-      <p id="status" class="muted" role="status"></p>
-
-      <details id="advanced">
-        <summary>ปรับตำแหน่งละเอียด (ความสูง / รอบต้นไม้)</summary>
-        <label>ความสูง <input id="height" type="range" min="0.14" max="0.88" step="0.01" value="0.46"></label>
-        <label>รอบต้นไม้ <input id="angle" type="range" min="0" max="6.28" step="0.01" value="0"></label>
-      </details>
-    </div>
     </div>
   </section>
 
@@ -1169,9 +1149,7 @@
     function persist() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
-        $('status').textContent = 'บันทึกเรียบร้อยแล้ว';
       } catch {
-        $('status').textContent = 'พื้นที่บันทึกเต็ม กรุณา Export งาน';
         notify('พื้นที่บันทึกเต็ม — กรุณา Export งาน');
       }
     }
@@ -1200,8 +1178,8 @@
 
     async function updateLive3DPreview() {
       const item = catalog.resolve(currentKind, true);
-      const nameVal = $('name').value.trim();
-      const wishVal = $('wish').value.trim();
+      const nameVal = $('wishName').value.trim();
+      const wishVal = $('wishText').value.trim();
       const previewModel = await makeOrnamentModel({
         kind: currentKind,
         photo: currentPhoto,
@@ -1290,16 +1268,12 @@
       });
     }
 
+    let draftPos = { h: 0.46, a: 0 };
+
     function updateSelectionUI() {
       document.querySelectorAll('.preset').forEach((b) => b.classList.toggle('active', b.dataset.kind === currentKind));
       const item = catalog.resolve(currentKind, true);
       if (item.isCustom && item.style) $('artStyle').value = item.style;
-      $('selectedLabel').textContent = item.displayName + (editingIndex >= 0 ? ' · Edit' : '');
-      $('newItem').classList.toggle('hidden', editingIndex < 0);
-      const needsPhoto = !!item.needsPhoto;
-      $('photoBox').classList.toggle('hidden', !needsPhoto);
-      $('previewWrap').classList.toggle('hidden', !(needsPhoto && currentPhoto));
-      $('previewNote').textContent = needsPhoto ? 'รูปภาพถูกครอปอัตโนมัติโดยไม่บิดเบี้ยว' : '';
       void updateLive3DPreview();
     }
 
@@ -1314,68 +1288,39 @@
       if (currentKind !== item.id) {
         currentKind = item.id;
         currentPhoto = '';
-        $('photo').value = '';
-        $('name').value = '';
-        $('wish').value = '';
-        applyPreview('');
+        $('wishName').value = '';
+        $('wishText').value = '';
+        $('wishSize').value = 1.05;
+        $('wishRotY').value = 0;
       }
       updateSelectionUI();
-    }
-
-    function applyPreview(src) {
-      if (!src) {
-        $('previewWrap').classList.add('hidden');
-        $('preview').classList.add('hidden');
-        return;
-      }
-      $('preview').src = src;
-      $('preview').classList.remove('hidden');
-      $('previewWrap').classList.remove('hidden');
     }
 
     function resetForm() {
       editingIndex = -1;
-      $('positionLabel').textContent = 'เลือกด้วยการคลิกบนต้นไม้ หรือลากจากคลัง';
       currentPhoto = '';
-      $('photo').value = '';
-      $('name').value = '';
-      $('wish').value = '';
-      $('size').value = 1.05;
-      $('rotY').value = 0;
-      $('height').value = 0.46;
-      $('angle').value = ((Math.atan2(camera.position.x, camera.position.z) + TAU) % TAU).toFixed(2);
-      applyPreview('');
-      $('add').textContent = 'แขวนบนต้นไม้';
-      $('status').textContent = '';
+      $('wishName').value = '';
+      $('wishText').value = '';
+      $('wishSize').value = 1.05;
+      $('wishRotY').value = 0;
+      draftPos = { h: 0.46, a: +((Math.atan2(camera.position.x, camera.position.z) + TAU) % TAU).toFixed(2) };
       updateSelectionUI();
     }
 
-    function editItem(index, { usePopup = true } = {}) {
+    function editItem(index) {
       const d = store.decorations[index]; if (!d) return;
       editingIndex = index;
       const item = catalog.resolve(d.kind, true);
       activeCategory = item.category;
       currentKind = item.id;
       currentPhoto = d.photo || '';
-      $('name').value = d.customText ? (d.name || '') : '';
-      $('wish').value = d.wish || '';
-      $('size').value = d.size || 1.05;
-      $('rotY').value = d.rotY || 0;
-      $('height').value = d.h || 0.46;
-      $('angle').value = d.a || 0;
-      applyPreview(currentPhoto);
-      $('add').textContent = 'บันทึกการแก้ไข';
-      $('positionLabel').textContent = 'ปรับมุมหมุนหรือเลือกจุดแขวนใหม่ได้';
+      draftPos = { h: d.h || 0.46, a: d.a || 0 };
       renderCategoryTabs();
       renderGalleryGrid();
       updateSelectionUI();
       $('info').hidden = true;
-      if (usePopup) {
-        if (innerWidth <= 780) showPanel(false);
-        openWishPopup(index, { isNew: false });
-      } else {
-        showPanel(true);
-      }
+      if (innerWidth <= 780) showPanel(false);
+      openWishPopup(index, { isNew: false });
     }
 
     // Smart front-facing open branch spot picker (avoids stacking new ornaments on top of existing ones)
@@ -1463,9 +1408,7 @@
       }
       selectPreset(kind);
       const spot = pickSmartTreeSpot();
-      $('height').value = spot.h;
-      $('angle').value = spot.a;
-      $('positionLabel').textContent = '✓ แขวนบนต้นไม้แล้ว';
+      draftPos = { h: spot.h, a: spot.a };
       controls.autoRotate = false;
       $('rotate').textContent = '▶';
 
@@ -1497,7 +1440,6 @@
       if (!$('panel').hidden) { controls.autoRotate = false; $('rotate').textContent = '▶'; }
     };
     $('close').onclick = () => showPanel(false);
-    $('newItem').onclick = () => resetForm();
     function openQrDialog({ eyebrow, title, desc, imgSrc, footer }) {
       $('qrModalEyebrow').textContent = eyebrow;
       $('qrModalTitle').textContent = title;
@@ -1644,7 +1586,6 @@
         c.getContext('2d').drawImage(bmp, (512 - bmp.width * k) / 2, (512 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
         bmp.close();
         currentPhoto = c.toDataURL('image/jpeg', 0.88);
-        applyPreview(currentPhoto);
         if (!$('wishPopup').hidden) {
           $('wishThumb').src = currentPhoto;
           $('wishThumb').classList.remove('hidden');
@@ -1653,11 +1594,9 @@
         await refreshEditedOrnamentOnTree();
         notify('อัปโหลดรูปขึ้นต้นไม้แล้ว 📷');
       } catch {
-        $('status').textContent = 'เปิดรูปนี้ไม่ได้';
         notify('เปิดไฟล์รูปนี้ไม่ได้');
       }
     }
-    $('photo').onchange = async (e) => { await handlePhotoUploadFile(e.target.files[0]); e.target.value = ''; };
     $('wishPhotoInput').onchange = async (e) => { await handlePhotoUploadFile(e.target.files[0]); e.target.value = ''; };
 
     // Live sync helper: updates 360° preview immediately, and live-updates the currently selected/placed ornament on the tree!
@@ -1665,8 +1604,8 @@
     async function refreshEditedOrnamentOnTree() {
       if (editingIndex < 0 || !store.decorations[editingIndex]) return;
       const item = catalog.resolve(currentKind, true);
-      const nameVal = $('name').value.trim();
-      const wishVal = $('wish').value.trim();
+      const nameVal = $('wishName').value.trim();
+      const wishVal = $('wishText').value.trim();
       const updated = {
         ...store.decorations[editingIndex],
         kind: item.id,
@@ -1676,10 +1615,10 @@
         photo: item.needsPhoto ? currentPhoto : '',
         artworkData: item.isCustom ? item.artworkPath : (store.decorations[editingIndex].artworkData || ''),
         artworkStyle: item.isCustom ? item.style : (store.decorations[editingIndex].artworkStyle || ''),
-        h: +$('height').value,
-        a: +$('angle').value,
-        size: +$('size').value,
-        rotY: +$('rotY').value,
+        h: draftPos.h,
+        a: draftPos.a,
+        size: +$('wishSize').value,
+        rotY: +$('wishRotY').value,
       };
       store.decorations[editingIndex] = updated;
       // Rebuild just this single ornament slot cleanly on the tree
@@ -1702,32 +1641,10 @@
       }, 160);
     }
 
-    $('name').addEventListener('input', () => {
-      $('wishName').value = $('name').value;
-      scheduleLiveTextSync();
-    });
-    $('wish').addEventListener('input', () => {
-      $('wishText').value = $('wish').value;
-      scheduleLiveTextSync();
-    });
-    $('size').addEventListener('input', () => {
-      $('wishSize').value = $('size').value;
-      scheduleLiveTextSync();
-    });
-    $('wishName').addEventListener('input', () => {
-      $('name').value = $('wishName').value;
-      scheduleLiveTextSync();
-    });
-    $('wishText').addEventListener('input', () => {
-      $('wish').value = $('wishText').value;
-      scheduleLiveTextSync();
-    });
-    $('wishSize').addEventListener('input', () => {
-      $('size').value = $('wishSize').value;
-      scheduleLiveTextSync();
-    });
+    $('wishName').addEventListener('input', scheduleLiveTextSync);
+    $('wishText').addEventListener('input', scheduleLiveTextSync);
+    $('wishSize').addEventListener('input', scheduleLiveTextSync);
     $('wishRotY').addEventListener('input', () => {
-      $('rotY').value = $('wishRotY').value;
       if (editingIndex >= 0 && objects[editingIndex]) {
         const d = store.decorations[editingIndex];
         d.rotY = +$('wishRotY').value;
@@ -1751,41 +1668,16 @@
       if (editingIndex < 0) return;
       startPositionPick('wishPopup');
     };
-    $('height').addEventListener('input', () => {
-      if (editingIndex >= 0 && objects[editingIndex]) {
-        const pos = { h: +$('height').value, a: +$('angle').value };
-        moveRoot(objects[editingIndex], pos, +$('rotY').value);
-        Object.assign(store.decorations[editingIndex], pos);
-        persist();
-      }
-    });
-    $('angle').addEventListener('input', () => {
-      if (editingIndex >= 0 && objects[editingIndex]) {
-        const pos = { h: +$('height').value, a: +$('angle').value };
-        moveRoot(objects[editingIndex], pos, +$('rotY').value);
-        Object.assign(store.decorations[editingIndex], pos);
-        persist();
-      }
-    });
-    $('rotY').oninput = () => {
-      $('wishRotY').value = $('rotY').value;
-      if (editingIndex >= 0 && objects[editingIndex]) {
-        const d = store.decorations[editingIndex];
-        d.rotY = +$('rotY').value;
-        objects[editingIndex].rotation.y = d.a + d.rotY;
-        persist();
-      }
-    };
 
     async function commitOrnament({ allowEmptyPhoto = false, silent = false } = {}) {
       if (busy) return false;
       const item = catalog.resolve(currentKind, true);
       if (editingIndex < 0 && store.decorations.length >= MAX_ORNAMENTS) { notify('ต้นไม้เต็ม 50 ชิ้นแล้ว'); return false; }
-      if (!allowEmptyPhoto && item.needsPhoto && !currentPhoto) { $('status').textContent = 'เลือกรูปพนักงานก่อนแขวน'; notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
-      busy = true; $('add').disabled = true;
+      if (!allowEmptyPhoto && item.needsPhoto && !currentPhoto) { notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
+      busy = true;
       try {
-        const nameVal = $('name').value.trim();
-        const wishVal = $('wish').value.trim();
+        const nameVal = $('wishName').value.trim();
+        const wishVal = $('wishText').value.trim();
         const payload = {
           kind: item.id,
           name: nameVal || (item.category === 'nompong-3d' ? item.displayName : ''),
@@ -1794,31 +1686,28 @@
           photo: item.needsPhoto ? currentPhoto : '',
           artworkData: item.isCustom ? item.artworkPath : '',
           artworkStyle: item.isCustom ? item.style : '',
-          h: +$('height').value,
-          a: +$('angle').value,
-          size: +$('size').value,
-          rotY: +$('rotY').value,
+          h: draftPos.h,
+          a: draftPos.a,
+          size: +$('wishSize').value,
+          rotY: +$('wishRotY').value,
         };
         const editing = editingIndex >= 0;
         if (editing) {
           store.decorations[editingIndex] = payload;
         } else {
           store.decorations.push(payload);
-          // Stay focused on the newly placed ornament so editing name/wish/size right afterward updates it live!
           editingIndex = store.decorations.length - 1;
         }
         await rebuild();
         persist();
-        $('add').textContent = '✓ บันทึกการแก้ไข';
         updateSelectionUI();
         $('info').hidden = true;
         if (!silent) {
-          notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว (พิมพ์ชื่อ/คำอวยพรเพิ่มได้ทันที)`);
+          notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว`);
         }
         return true;
-      } finally { busy = false; $('add').disabled = false; }
+      } finally { busy = false; }
     }
-    $('add').onclick = () => void commitOrnament();
 
     // Placement, Drag-and-Drop from Sidebar & Direct Repositioning on Tree (preserved & upgraded!)
     const raycaster = new THREE.Raycaster();
@@ -1858,9 +1747,7 @@
 
     function endPlacement(accept) {
       if (accept && candidate) {
-        $('height').value = candidate.h;
-        $('angle').value = candidate.a;
-        $('positionLabel').textContent = '✓ เลือกตำแหน่งบนต้นไม้แล้ว';
+        draftPos = { h: candidate.h, a: candidate.a };
         if (editingIndex >= 0 && objects[editingIndex] && store.decorations[editingIndex]) {
           const d = store.decorations[editingIndex];
           d.h = candidate.h;
@@ -1873,17 +1760,18 @@
       pickingPosition = false; candidate = null; placementVersion++;
       marker.visible = false; disposePlacementPreview();
       $('world').classList.remove('placing'); $('placementBar').hidden = true;
-      if (placementReturnTo === 'wishPopup' && editingIndex >= 0 && store.decorations[editingIndex]) {
+      if (editingIndex >= 0 && store.decorations[editingIndex]) {
         openWishPopup(editingIndex, { isNew: false });
-      } else {
-        showPanel(true);
       }
     }
 
-    $('pickPosition').onclick = () => startPositionPick('panel');
     $('cancelPosition').onclick = () => endPlacement(false);
     $('confirmPosition').onclick = () => { if (candidate) endPlacement(true); };
-    addEventListener('keydown', (e) => { if (e.key === 'Escape' && pickingPosition) endPlacement(false); });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (pickingPosition) endPlacement(false);
+      else if (!$('wishPopup').hidden) void closeWishPopup(false);
+    });
 
     async function chooseTreePosition() {
       const hit = raycaster.intersectObject(treeMesh, false)[0] || raycaster.intersectObject(pickSurface, false)[0];
@@ -1901,8 +1789,9 @@
       const v = ++placementVersion;
       disposePlacementPreview();
       const { root } = await createOrnamentObject({
-        kind: currentKind, name: $('name').value.trim(), wish: $('wish').value.trim(),
-        photo: currentPhoto, size: +$('size').value, rotY: +$('rotY').value, ...candidate
+        kind: currentKind, name: $('wishName').value.trim(), wish: $('wishText').value.trim(),
+        customText: Boolean($('wishName').value.trim() || $('wishText').value.trim()),
+        photo: currentPhoto, size: +$('wishSize').value, rotY: +$('wishRotY').value, ...candidate
       }, -1);
       if (!pickingPosition || v !== placementVersion) { scene.remove(root); AssetManager.disposeInstance(root); return; }
       previewObject = root;
@@ -1960,8 +1849,7 @@
       const pos = treePositionAt(e.clientX, e.clientY, true);
       if (!pos) { notify('กรุณาวางบนกิ่งต้นไม้'); return; }
       selectPreset(d.kind);
-      $('height').value = pos.h; $('angle').value = pos.a;
-      $('positionLabel').textContent = '✓ เลือกตำแหน่งแล้ว';
+      draftPos = { h: pos.h, a: pos.a };
       const ok = await commitOrnament({ allowEmptyPhoto: true, silent: true });
       if (ok) {
         flashBranchMarker(pos);
@@ -2036,7 +1924,7 @@
       if (!pos) { moveRoot(d.root, d.original, d.original.rotY); if (!cancel) notify('คืนตำแหน่งเดิม — วางบนกิ่งต้นไม้'); return; }
       moveRoot(d.root, pos, d.original.rotY);
       Object.assign(store.decorations[d.idx], pos);
-      if (editingIndex === d.idx) { $('height').value = pos.h; $('angle').value = pos.a; }
+      if (editingIndex === d.idx) { draftPos = { h: pos.h, a: pos.a }; }
       persist(); notify('ย้าย ornament แล้ว');
     }
     treeCanvas.addEventListener('pointerup', (e) => finishTreeDrag(e), true);
