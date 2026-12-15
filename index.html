@@ -197,7 +197,7 @@
       background:rgba(32,73,54,.72); height:64px;
     }
     #panel.resizing { user-select:none; }
-    #panel[hidden], #info[hidden], #placementBar[hidden], #dragGhost[hidden], #toast[hidden] { display:none !important; }
+    #panel[hidden], #info[hidden], #wishPopup[hidden], #placementBar[hidden], #dragGhost[hidden], #toast[hidden] { display:none !important; }
     #panel h2 { font:22px/1.1 Georgia, serif; margin:2px 0 4px; }
     .close { float:right; width:32px; height:32px; background:white; box-shadow:0 6px 18px rgba(0,0,0,.08); }
 
@@ -295,6 +295,55 @@
     }
     #info img { width:88px; height:88px; border-radius:18px; object-fit:contain; display:block; margin:0 auto 10px; border:1px solid var(--line); background:#fff; }
     #info h2 { margin:0 0 6px; font:24px/1.1 Georgia, serif; }
+
+    /* Floating Wish & Customize Pop-up (appears immediately after placing an ornament) */
+    #wishPopup {
+      position:fixed; left:50%; bottom:24px; transform:translateX(-50%);
+      width:min(430px, calc(100vw - 24px)); max-height:min(76dvh, 560px);
+      overflow:auto; z-index:26;
+      background:rgba(255,250,244,.97); backdrop-filter:blur(12px);
+      border:1.5px solid rgba(210,165,77,.48); border-radius:22px;
+      box-shadow:0 22px 70px rgba(24,36,28,.28);
+      padding:14px 16px 16px;
+      animation:popUpIn .2s cubic-bezier(.22,.85,.36,1);
+    }
+    @keyframes popUpIn {
+      from { opacity:0; transform:translate(-50%, 18px) scale(.97); }
+      to { opacity:1; transform:translate(-50%, 0) scale(1); }
+    }
+    .wishHead {
+      display:flex; align-items:center; gap:10px; margin-bottom:10px;
+    }
+    .wishThumb {
+      width:48px; height:48px; border-radius:12px; object-fit:contain;
+      background:#fff; border:1px solid var(--line); flex-shrink:0;
+    }
+    .wishHeadInfo { flex:1; min-width:0; }
+    .wishEyebrow {
+      font-size:10px; font-weight:800; letter-spacing:.9px; color:#235840; text-transform:uppercase;
+    }
+    .wishHeadInfo h3 {
+      margin:2px 0 0; font:700 17px/1.15 Georgia, serif; color:var(--ink);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .wishCloseBtn {
+      width:32px; height:32px; border-radius:999px; background:#fff;
+      border:1px solid var(--line); color:var(--ink); font-size:15px;
+      display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    }
+    .wishSliders {
+      display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;
+    }
+    .wishSliders label { margin:0; font-size:11px; color:#655952; }
+    .wishActions {
+      display:flex; gap:8px; margin-top:12px; align-items:center;
+    }
+    .wishActions .primary { margin:0; flex:1; }
+    .wishActions .subtle { white-space:nowrap; }
+    .wishDanger {
+      background:#fff4f3; border:1px solid #f0c5c2; color:#9e2c2b;
+      padding:9px 11px; font-size:12px; font-weight:700; white-space:nowrap;
+    }
     #placementBar {
       position:fixed; bottom:92px; left:50%; transform:translateX(-50%);
       width:min(460px, calc(100% - 24px)); padding:15px; background:#fffaf4f6;
@@ -410,10 +459,10 @@
         gap:5px; margin:7px 0 8px;
       }
       .catTab { padding:7px 4px; font-size:10px; border-radius:10px; }
-      .previewStage { height:128px; margin-bottom:8px; border-radius:14px; }
+      .previewStage { height:120px; margin-bottom:8px; border-radius:14px; }
       .gallery {
         grid-template-columns:repeat(3, minmax(0, 1fr));
-        gap:6px; height:176px; max-height:36dvh; resize:none;
+        gap:6px; height:255px; max-height:44dvh; resize:none;
         -webkit-overflow-scrolling:touch;
       }
       .preset {
@@ -436,6 +485,20 @@
         bottom:max(72px, calc(env(safe-area-inset-bottom) + 62px));
         width:calc(100% - 24px); padding:13px 14px; border-radius:18px;
       }
+      #wishPopup {
+        left:10px; right:10px; transform:none; width:auto;
+        bottom:max(10px, env(safe-area-inset-bottom));
+        max-height:56dvh; padding:12px 14px max(14px, env(safe-area-inset-bottom));
+        border-radius:20px;
+        animation:popUpInMobile .2s cubic-bezier(.22,.85,.36,1);
+      }
+      @keyframes popUpInMobile {
+        from { opacity:0; transform:translateY(22px); }
+        to { opacity:1; transform:translateY(0); }
+      }
+      #wishPopup textarea { min-height:48px; }
+      .wishActions { flex-wrap:wrap; }
+      .wishActions .primary { min-width:120px; }
       #info img { width:72px; height:72px; }
       #info h2 { font-size:20px; }
       #toast {
@@ -518,7 +581,7 @@
     <div id="panelBody">
     <button class="close pill" id="close" title="พับคลังของตกแต่ง" aria-label="พับคลังของตกแต่ง">✕</button>
     <h2>Ornament Library</h2>
-    <p class="muted" style="margin:2px 0 6px"><span class="desktopOnly">ลากไปวางบนต้นไม้ · ลากขอบซ้ายเพื่อขยายแผง</span><span class="mobileOnly">แตะเลือกของตกแต่ง แล้วกดแขวนหรือแตะเลือกจุดบนต้นไม้</span></p>
+    <p class="muted" style="margin:2px 0 6px"><span class="desktopOnly">คลิกเพื่อแขวนบนต้นไม้ทันที หรือลากไปวางบนกิ่ง · ลากขอบซ้ายเพื่อขยายแผง</span><span class="mobileOnly">แตะของตกแต่งเพื่อแขวนบนต้นไม้ทันที แล้วเขียนคำอวยพรได้เลย 🎄</span></p>
 
     <div class="catTabs" id="catTabs"></div>
 
@@ -579,6 +642,31 @@
   </div>
 
   <div id="info" hidden></div>
+
+  <div id="wishPopup" hidden role="dialog" aria-label="เขียนคำอวยพรและปรับแต่งของตกแต่ง">
+    <div class="wishHead">
+      <img id="wishThumb" class="wishThumb" alt="">
+      <div class="wishHeadInfo">
+        <div class="wishEyebrow" id="wishEyebrow">✦ แขวนบนต้นไม้แล้ว!</div>
+        <h3 id="wishItemTitle">Ornament</h3>
+      </div>
+      <button type="button" class="wishCloseBtn" id="wishClose" title="ปิดหน้าต่าง" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <label id="wishPhotoBox" class="uploadBox hidden" style="margin:0 0 8px">📷 แตะเพื่ออัปโหลดรูปภาพ (แสดงบนต้นไม้ทันที)<input id="wishPhotoInput" type="file" accept="image/*" hidden></label>
+    <label style="margin-top:2px">ชื่อของคุณ</label>
+    <input id="wishName" type="text" maxlength="45" placeholder="พิมพ์ชื่อ เช่น INK">
+    <label>คำอวยพร</label>
+    <textarea id="wishText" rows="2" maxlength="240" placeholder="เขียนคำอวยพร เช่น ขอให้เป็นปีที่ดี ✨"></textarea>
+    <div class="wishSliders">
+      <label>ขนาด <input id="wishSize" type="range" min="0.65" max="2.2" step="0.05" value="1.05"></label>
+      <label>หมุนมุม <input id="wishRotY" type="range" min="-3.14" max="3.14" step="0.05" value="0"></label>
+    </div>
+    <div class="wishActions">
+      <button type="button" class="wishDanger pill" id="wishDelete" title="ลบของตกแต่งชิ้นนี้ออก">🗑 ลบ</button>
+      <button type="button" class="subtle pill" id="wishMove" title="แตะเลือกจุดแขวนใหม่บนต้นไม้">◎ ย้ายจุด</button>
+      <button type="button" class="primary pill" id="wishDone">✓ เสร็จสิ้น</button>
+    </div>
+  </div>
 
   <div id="appQrModal" hidden>
     <div class="appQrDialog">
@@ -1192,10 +1280,10 @@
         const b = document.createElement('b');
         b.textContent = item.displayName;
         btn.append(b);
-        btn.setAttribute('aria-label', `${item.displayName} — drag to tree`);
+        btn.setAttribute('aria-label', `${item.displayName} — tap to hang on tree`);
         btn.onclick = () => {
           if (Date.now() < suppressClickUntil) return;
-          selectPreset(item.id);
+          void quickPlaceOrnament(item.id);
         };
         btn.addEventListener('pointerdown', (e) => startLibraryDrag(e, item.id, btn));
         $('gallery').append(btn);
@@ -1262,14 +1350,14 @@
       updateSelectionUI();
     }
 
-    function editItem(index) {
+    function editItem(index, { usePopup = true } = {}) {
       const d = store.decorations[index]; if (!d) return;
       editingIndex = index;
       const item = catalog.resolve(d.kind, true);
       activeCategory = item.category;
       currentKind = item.id;
       currentPhoto = d.photo || '';
-      $('name').value = d.name || '';
+      $('name').value = d.customText ? (d.name || '') : '';
       $('wish').value = d.wish || '';
       $('size').value = d.size || 1.05;
       $('rotY').value = d.rotY || 0;
@@ -1281,8 +1369,111 @@
       renderCategoryTabs();
       renderGalleryGrid();
       updateSelectionUI();
-      showPanel(true);
       $('info').hidden = true;
+      if (usePopup) {
+        if (innerWidth <= 780) showPanel(false);
+        openWishPopup(index, { isNew: false });
+      } else {
+        showPanel(true);
+      }
+    }
+
+    // Smart front-facing open branch spot picker (avoids stacking new ornaments on top of existing ones)
+    function pickSmartTreeSpot() {
+      const camA = (Math.atan2(camera.position.x, camera.position.z) + TAU) % TAU;
+      const hCandidates = [0.46, 0.36, 0.56, 0.28, 0.66, 0.22, 0.74];
+      const aOffsets = [0, 0.24, -0.24, 0.48, -0.48, 0.72, -0.72];
+      const existingPts = store.decorations.map((d) => {
+        const p = branchPos(d.h, d.a);
+        return new THREE.Vector3(p.x, p.y, p.z);
+      });
+
+      let best = { h: 0.46, a: +camA.toFixed(2) };
+      let bestScore = -Infinity;
+      for (const h of hCandidates) {
+        for (const off of aOffsets) {
+          const a = (camA + off + TAU) % TAU;
+          const bp = branchPos(h, a);
+          const v = new THREE.Vector3(bp.x, bp.y, bp.z);
+          let minDist = 6;
+          for (const ep of existingPts) {
+            const dist = v.distanceTo(ep);
+            if (dist < minDist) minDist = dist;
+          }
+          // Prefer generous clearance + pleasant front-center framing
+          const score = Math.min(minDist, 2.2) - Math.abs(off) * 0.28 - Math.abs(h - 0.46) * 0.35;
+          if (score > bestScore) {
+            bestScore = score;
+            best = { h: +h.toFixed(2), a: +a.toFixed(2) };
+          }
+        }
+      }
+      return best;
+    }
+
+    let highlightTimer = null;
+    function flashBranchMarker(pos) {
+      clearTimeout(highlightTimer);
+      const bp = branchPos(pos.h, pos.a);
+      marker.position.set(bp.x, bp.y, bp.z);
+      marker.material.color.setHex(0xffe49a);
+      marker.visible = true;
+      highlightTimer = setTimeout(() => {
+        if (!pickingPosition && !dragState && !treeDrag) marker.visible = false;
+      }, 1450);
+    }
+
+    function openWishPopup(idx, { isNew = false } = {}) {
+      const d = store.decorations[idx];
+      if (!d) return;
+      const item = catalog.resolve(d.kind, true);
+      const thumb = d.photo || item.thumbnailPath || '';
+      if (thumb) {
+        $('wishThumb').src = thumb;
+        $('wishThumb').classList.remove('hidden');
+      } else {
+        $('wishThumb').classList.add('hidden');
+      }
+      $('wishEyebrow').textContent = isNew ? '✦ แขวนบนต้นไม้แล้ว! เขียนคำอวยพรได้เลย' : '✦ แก้ไขของตกแต่ง & คำอวยพร';
+      $('wishItemTitle').textContent = item.displayName;
+      $('wishPhotoBox').classList.toggle('hidden', !item.needsPhoto);
+      $('wishName').value = d.customText ? (d.name || '') : '';
+      $('wishText').value = d.wish || '';
+      $('wishSize').value = d.size || 1.05;
+      $('wishRotY').value = d.rotY || 0;
+      $('info').hidden = true;
+      $('wishPopup').hidden = false;
+    }
+
+    async function closeWishPopup(showSavedToast = false) {
+      if (liveSyncTimer) {
+        clearTimeout(liveSyncTimer);
+        liveSyncTimer = null;
+        await refreshEditedOrnamentOnTree();
+      }
+      $('wishPopup').hidden = true;
+      if (showSavedToast) notify('บันทึกคำอวยพรเรียบร้อยแล้ว 🎄');
+    }
+
+    async function quickPlaceOrnament(kind) {
+      if (busy || pickingPosition) return;
+      if (store.decorations.length >= MAX_ORNAMENTS) {
+        notify('ต้นไม้เต็ม 50 ชิ้นแล้ว');
+        return;
+      }
+      selectPreset(kind);
+      const spot = pickSmartTreeSpot();
+      $('height').value = spot.h;
+      $('angle').value = spot.a;
+      $('positionLabel').textContent = '✓ แขวนบนต้นไม้แล้ว';
+      controls.autoRotate = false;
+      $('rotate').textContent = '▶';
+
+      const ok = await commitOrnament({ allowEmptyPhoto: true, silent: true });
+      if (!ok) return;
+      flashBranchMarker(spot);
+      if (innerWidth <= 780) showPanel(false);
+      openWishPopup(editingIndex, { isNew: true });
     }
 
     // UI Controls & Modals
@@ -1293,6 +1484,7 @@
       toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2600);
     }
     function showPanel(open) {
+      if (open) $('wishPopup').hidden = true;
       $('panel').hidden = !open;
       $('open').setAttribute('aria-expanded', String(open));
       $('open').textContent = open ? '› พับ Library' : '☰ Ornament Library';
@@ -1443,8 +1635,8 @@
       }
     };
 
-    $('photo').onchange = async (e) => {
-      const file = e.target.files[0]; if (!file) return;
+    async function handlePhotoUploadFile(file) {
+      if (!file) return;
       try {
         const bmp = await createImageBitmap(file);
         const c = document.createElement('canvas'); c.width = c.height = 512;
@@ -1453,10 +1645,20 @@
         bmp.close();
         currentPhoto = c.toDataURL('image/jpeg', 0.88);
         applyPreview(currentPhoto);
+        if (!$('wishPopup').hidden) {
+          $('wishThumb').src = currentPhoto;
+          $('wishThumb').classList.remove('hidden');
+        }
         void updateLive3DPreview();
-        void refreshEditedOrnamentOnTree();
-      } catch { $('status').textContent = 'เปิดรูปนี้ไม่ได้'; }
-    };
+        await refreshEditedOrnamentOnTree();
+        notify('อัปโหลดรูปขึ้นต้นไม้แล้ว 📷');
+      } catch {
+        $('status').textContent = 'เปิดรูปนี้ไม่ได้';
+        notify('เปิดไฟล์รูปนี้ไม่ได้');
+      }
+    }
+    $('photo').onchange = async (e) => { await handlePhotoUploadFile(e.target.files[0]); e.target.value = ''; };
+    $('wishPhotoInput').onchange = async (e) => { await handlePhotoUploadFile(e.target.files[0]); e.target.value = ''; };
 
     // Live sync helper: updates 360° preview immediately, and live-updates the currently selected/placed ornament on the tree!
     let liveSyncTimer = null;
@@ -1500,9 +1702,55 @@
       }, 160);
     }
 
-    $('name').addEventListener('input', scheduleLiveTextSync);
-    $('wish').addEventListener('input', scheduleLiveTextSync);
-    $('size').addEventListener('input', scheduleLiveTextSync);
+    $('name').addEventListener('input', () => {
+      $('wishName').value = $('name').value;
+      scheduleLiveTextSync();
+    });
+    $('wish').addEventListener('input', () => {
+      $('wishText').value = $('wish').value;
+      scheduleLiveTextSync();
+    });
+    $('size').addEventListener('input', () => {
+      $('wishSize').value = $('size').value;
+      scheduleLiveTextSync();
+    });
+    $('wishName').addEventListener('input', () => {
+      $('name').value = $('wishName').value;
+      scheduleLiveTextSync();
+    });
+    $('wishText').addEventListener('input', () => {
+      $('wish').value = $('wishText').value;
+      scheduleLiveTextSync();
+    });
+    $('wishSize').addEventListener('input', () => {
+      $('size').value = $('wishSize').value;
+      scheduleLiveTextSync();
+    });
+    $('wishRotY').addEventListener('input', () => {
+      $('rotY').value = $('wishRotY').value;
+      if (editingIndex >= 0 && objects[editingIndex]) {
+        const d = store.decorations[editingIndex];
+        d.rotY = +$('wishRotY').value;
+        objects[editingIndex].rotation.y = d.a + d.rotY;
+        persist();
+      }
+    });
+    $('wishDone').onclick = () => void closeWishPopup(true);
+    $('wishClose').onclick = () => void closeWishPopup(false);
+    $('wishDelete').onclick = async () => {
+      if (editingIndex < 0 || !store.decorations[editingIndex]) return;
+      store.decorations.splice(editingIndex, 1);
+      editingIndex = -1;
+      await rebuild();
+      persist();
+      $('wishPopup').hidden = true;
+      resetForm();
+      notify('ลบของตกแต่งออกแล้ว');
+    };
+    $('wishMove').onclick = () => {
+      if (editingIndex < 0) return;
+      startPositionPick('wishPopup');
+    };
     $('height').addEventListener('input', () => {
       if (editingIndex >= 0 && objects[editingIndex]) {
         const pos = { h: +$('height').value, a: +$('angle').value };
@@ -1520,6 +1768,7 @@
       }
     });
     $('rotY').oninput = () => {
+      $('wishRotY').value = $('rotY').value;
       if (editingIndex >= 0 && objects[editingIndex]) {
         const d = store.decorations[editingIndex];
         d.rotY = +$('rotY').value;
@@ -1528,11 +1777,11 @@
       }
     };
 
-    async function commitOrnament() {
+    async function commitOrnament({ allowEmptyPhoto = false, silent = false } = {}) {
       if (busy) return false;
       const item = catalog.resolve(currentKind, true);
       if (editingIndex < 0 && store.decorations.length >= MAX_ORNAMENTS) { notify('ต้นไม้เต็ม 50 ชิ้นแล้ว'); return false; }
-      if (item.needsPhoto && !currentPhoto) { $('status').textContent = 'เลือกรูปพนักงานก่อนแขวน'; notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
+      if (!allowEmptyPhoto && item.needsPhoto && !currentPhoto) { $('status').textContent = 'เลือกรูปพนักงานก่อนแขวน'; notify('กรุณาอัปโหลดรูปพนักงาน'); return false; }
       busy = true; $('add').disabled = true;
       try {
         const nameVal = $('name').value.trim();
@@ -1563,7 +1812,9 @@
         $('add').textContent = '✓ บันทึกการแก้ไข';
         updateSelectionUI();
         $('info').hidden = true;
-        notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว (พิมพ์ชื่อ/คำอวยพรเพิ่มได้ทันที)`);
+        if (!silent) {
+          notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว (พิมพ์ชื่อ/คำอวยพรเพิ่มได้ทันที)`);
+        }
         return true;
       } finally { busy = false; $('add').disabled = false; }
     }
@@ -1593,24 +1844,43 @@
       previewObject = null;
     }
 
+    let placementReturnTo = 'panel';
+
+    function startPositionPick(returnTo = 'panel') {
+      placementReturnTo = returnTo;
+      pickingPosition = true; candidate = null; placementVersion++;
+      disposePlacementPreview(); marker.visible = false;
+      showPanel(false); $('info').hidden = true; $('wishPopup').hidden = true; $('placementBar').hidden = false;
+      $('confirmPosition').disabled = true;
+      $('placementMessage').textContent = 'หมุนหรือซูมเพื่อหาตำแหน่ง แล้วแตะหรือคลิกบนกิ่งไม้';
+      $('world').classList.add('placing'); controls.autoRotate = false; $('rotate').textContent = '▶';
+    }
+
     function endPlacement(accept) {
       if (accept && candidate) {
         $('height').value = candidate.h;
         $('angle').value = candidate.a;
         $('positionLabel').textContent = '✓ เลือกตำแหน่งบนต้นไม้แล้ว';
+        if (editingIndex >= 0 && objects[editingIndex] && store.decorations[editingIndex]) {
+          const d = store.decorations[editingIndex];
+          d.h = candidate.h;
+          d.a = candidate.a;
+          moveRoot(objects[editingIndex], candidate, d.rotY || 0);
+          persist();
+          notify('ย้ายตำแหน่งเรียบร้อยแล้ว 🎄');
+        }
       }
       pickingPosition = false; candidate = null; placementVersion++;
       marker.visible = false; disposePlacementPreview();
-      $('world').classList.remove('placing'); $('placementBar').hidden = true; showPanel(true);
+      $('world').classList.remove('placing'); $('placementBar').hidden = true;
+      if (placementReturnTo === 'wishPopup' && editingIndex >= 0 && store.decorations[editingIndex]) {
+        openWishPopup(editingIndex, { isNew: false });
+      } else {
+        showPanel(true);
+      }
     }
 
-    $('pickPosition').onclick = () => {
-      pickingPosition = true; candidate = null; placementVersion++;
-      disposePlacementPreview(); marker.visible = false;
-      showPanel(false); $('info').hidden = true; $('placementBar').hidden = false;
-      $('confirmPosition').disabled = true;
-      $('world').classList.add('placing'); controls.autoRotate = false; $('rotate').textContent = '▶';
-    };
+    $('pickPosition').onclick = () => startPositionPick('panel');
     $('cancelPosition').onclick = () => endPlacement(false);
     $('confirmPosition').onclick = () => { if (candidate) endPlacement(true); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && pickingPosition) endPlacement(false); });
@@ -1686,20 +1956,17 @@
       $('dragGhost').hidden = true; marker.visible = false;
       if (cancel) return;
       const under = document.elementFromPoint(e.clientX, e.clientY);
-      if (under?.closest('#panel,header,footer,#placementBar,#info')) { notify('ลากไปวางบนกิ่งต้นไม้'); return; }
+      if (under?.closest('#panel,header,footer,#placementBar,#info,#wishPopup')) { notify('ลากไปวางบนกิ่งต้นไม้'); return; }
       const pos = treePositionAt(e.clientX, e.clientY, true);
       if (!pos) { notify('กรุณาวางบนกิ่งต้นไม้'); return; }
       selectPreset(d.kind);
       $('height').value = pos.h; $('angle').value = pos.a;
       $('positionLabel').textContent = '✓ เลือกตำแหน่งแล้ว';
-      const item = catalog.resolve(d.kind, true);
-      if (item.needsPhoto && !currentPhoto) {
-        showPanel(true);
-        $('status').textContent = 'เลือกตำแหน่งแล้ว — อัปโหลดรูปแล้วกดแขวน';
-        notify('เลือกตำแหน่งแล้ว กรุณาอัปโหลดรูป');
-        return;
+      const ok = await commitOrnament({ allowEmptyPhoto: true, silent: true });
+      if (ok) {
+        flashBranchMarker(pos);
+        openWishPopup(editingIndex, { isNew: true });
       }
-      await commitOrnament();
     }
     addEventListener('pointerup', (e) => void finishLibraryDrag(e));
     addEventListener('pointercancel', (e) => void finishLibraryDrag(e, true));
@@ -1764,7 +2031,7 @@
       if (!d.active && !cancel) { pointerDown = [e.clientX, e.clientY]; return; }
       e.stopImmediatePropagation(); pointerDown = null;
       const under = document.elementFromPoint(e.clientX, e.clientY);
-      const pos = !cancel && !under?.closest('#panel,header,footer,#placementBar,#info')
+      const pos = !cancel && !under?.closest('#panel,header,footer,#placementBar,#info,#wishPopup')
         ? treePositionAt(e.clientX + d.dx, e.clientY + d.dy, true) : null;
       if (!pos) { moveRoot(d.root, d.original, d.original.rotY); if (!cancel) notify('คืนตำแหน่งเดิม — วางบนกิ่งต้นไม้'); return; }
       moveRoot(d.root, pos, d.original.rotY);
