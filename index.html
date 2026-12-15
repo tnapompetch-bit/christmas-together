@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Christmas Together · Deploy Your Dream</title>
   <style>
     * { box-sizing: border-box; }
@@ -17,9 +17,10 @@
       --line:#e8d9c9;
     }
     html, body {
-      margin:0; height:100%; overflow:hidden;
+      margin:0; height:100%; height:100dvh; overflow:hidden;
       font-family: Inter, system-ui, sans-serif; color:var(--ink);
       background: linear-gradient(#c77e71 0%, #f6c9a1 42%, #efe4d7 72%);
+      -webkit-tap-highlight-color: transparent;
     }
     #world { position:fixed; inset:0; }
     canvas { display:block; touch-action:none; }
@@ -85,7 +86,7 @@
     .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
     .pill, button { appearance:none; border:0; border-radius:999px; cursor:pointer; font:inherit; }
     .iconBtn {
-      min-width:44px; height:44px; padding:0 12px;
+      min-width:44px; height:44px; padding:0 12px; border-radius:999px;
       background:rgba(255,251,245,.92); color:var(--ink);
       box-shadow:0 10px 30px rgba(0,0,0,.1); font-size:16px;
       display:inline-flex; align-items:center; justify-content:center; gap:6px;
@@ -196,7 +197,7 @@
       background:rgba(32,73,54,.72); height:64px;
     }
     #panel.resizing { user-select:none; }
-    #panel[hidden], #info[hidden], #qrModal[hidden], #placementBar[hidden], #dragGhost[hidden], #toast[hidden] { display:none !important; }
+    #panel[hidden], #info[hidden], #placementBar[hidden], #dragGhost[hidden], #toast[hidden] { display:none !important; }
     #panel h2 { font:22px/1.1 Georgia, serif; margin:2px 0 4px; }
     .close { float:right; width:32px; height:32px; background:white; box-shadow:0 6px 18px rgba(0,0,0,.08); }
 
@@ -317,15 +318,7 @@
       z-index:20; box-shadow:0 10px 30px rgba(0,0,0,.1);
     }
     #notice:empty { display:none; }
-    #qrModal {
-      position:fixed; inset:0; z-index:120; background:rgba(15,24,20,.78);
-      backdrop-filter:blur(6px); display:flex; align-items:center; justify-content:center; padding:20px;
-    }
-    .qrCard {
-      background:#fff; border-radius:24px; padding:22px; max-width:440px; width:100%;
-      text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.35);
-    }
-    .qrCard img { width:100%; max-width:360px; height:auto; display:block; margin:10px auto 12px; border-radius:10px; }
+    .mobileOnly { display:none; }
     .hidden { display:none !important; }
     #panel.dragging { pointer-events:none; opacity:.35; }
     #world.placing canvas { cursor:crosshair; }
@@ -333,18 +326,135 @@
     #world.hover-ornament canvas { cursor:grab; }
 
     @media (max-width: 780px) {
-      header, footer { left:14px; right:14px; }
-      .brand { font-size:18px; }
-      .themePill { font-size:13px; padding:6px 14px; letter-spacing:1.1px; }
-      .joinQR { padding:6px 10px 6px 6px; gap:8px; max-width:210px; }
-      .joinQR img { width:52px; height:52px; }
-      .joinQR .qrTitle { font-size:11.5px; }
+      .desktopOnly { display:none !important; }
+      .mobileOnly { display:inline; }
+      header {
+        left:max(12px, env(safe-area-inset-left));
+        right:max(12px, env(safe-area-inset-right));
+        top:max(12px, env(safe-area-inset-top));
+        gap:8px;
+      }
+      .brandWrap { min-width:0; flex:1; }
+      .brand { font-size:17px; letter-spacing:-.3px; }
+      .brand small { font-size:8.5px; letter-spacing:1.5px; margin-top:4px; }
+      .themePill {
+        font-size:12px; padding:5px 12px; margin-top:6px;
+        letter-spacing:.9px; gap:5px;
+      }
+      .bgPicker {
+        padding:4px 7px; gap:5px; margin-top:6px;
+      }
+      .bgPicker span { font-size:9px; }
+      .bgSwatch { width:20px; height:20px; }
+      .actions {
+        gap:6px; flex-shrink:0; max-width:92px;
+        justify-content:flex-end;
+      }
+      .iconBtn {
+        min-width:38px; width:38px; height:38px; padding:0;
+        font-size:15px; box-shadow:0 6px 18px rgba(0,0,0,.14);
+      }
+      .iconBtn.textBtn { font-size:15px; }
+      .iconBtn .btnLabel { display:none; }
+      #full { display:none; }
+
+      footer {
+        left:max(12px, env(safe-area-inset-left));
+        right:max(12px, env(safe-area-inset-right));
+        bottom:max(12px, env(safe-area-inset-bottom));
+        gap:8px; align-items:flex-end;
+      }
+      .footerLeft { gap:8px; min-width:0; }
+      .qrDock { flex-direction:column; align-items:flex-start; gap:6px; }
+      .joinQR {
+        padding:6px 10px 6px 6px; gap:8px; border-radius:14px;
+        max-width:min(220px, 62vw);
+      }
+      .joinQR img { width:46px; height:46px; border-radius:8px; }
+      .joinQR .qrCopy { padding-right:4px; }
+      .joinQR .qrEyebrow { font-size:7.5px; letter-spacing:1px; }
+      .joinQR .qrTitle { font-size:11px; line-height:1.15; }
       .joinQR .qrSub { display:none; }
+      .qrMiniPill { padding:6px 11px; font-size:11px; }
       .hint { display:none; }
-      .stats { gap:14px; }
-      .stats b { font-size:26px; }
-      #panel { right:8px; top:70px; bottom:70px; width:min(300px, 84vw); padding:10px; }
-      #panel.dragging { transform:translateX(110%); opacity:0; }
+      .stats { gap:12px; }
+      .stats b { font-size:22px; }
+      .stats small { font-size:8.5px; letter-spacing:1.3px; margin-top:2px; }
+      .cta {
+        padding:11px 15px; font-size:13px; white-space:nowrap; flex-shrink:0;
+      }
+
+      /* Mobile Bottom Sheet for Ornament Library */
+      #panel {
+        left:0; right:0; top:auto; bottom:0;
+        width:100% !important; min-width:0; max-width:100%;
+        height:min(74dvh, 620px);
+        border-radius:22px 22px 0 0;
+        border-left:0; border-right:0; border-bottom:0;
+        box-shadow:0 -12px 44px rgba(32,24,18,.28);
+      }
+      #panel::before {
+        content:''; display:block; width:42px; height:4px;
+        border-radius:999px; background:rgba(122,106,97,.32);
+        margin:9px auto 2px; flex-shrink:0;
+      }
+      #panelResizer { display:none; }
+      #panelBody {
+        padding:4px 14px max(18px, calc(env(safe-area-inset-bottom) + 12px));
+        -webkit-overflow-scrolling:touch;
+      }
+      #panel h2 { font-size:19px; }
+      .close { width:34px; height:34px; font-size:16px; }
+      .catTabs {
+        grid-template-columns:repeat(4, minmax(0, 1fr));
+        gap:5px; margin:7px 0 8px;
+      }
+      .catTab { padding:7px 4px; font-size:10px; border-radius:10px; }
+      .previewStage { height:128px; margin-bottom:8px; border-radius:14px; }
+      .gallery {
+        grid-template-columns:repeat(3, minmax(0, 1fr));
+        gap:6px; height:176px; max-height:36dvh; resize:none;
+        -webkit-overflow-scrolling:touch;
+      }
+      .preset {
+        min-height:82px; padding:4px 3px 6px; border-radius:11px;
+        touch-action:pan-y; cursor:pointer;
+      }
+      .preset img { height:50px; }
+      .preset .emojiIcon { height:50px; font-size:24px; }
+      .preset b { font-size:9.5px; }
+      .preset .delArt { width:22px; height:22px; font-size:12px; }
+
+      /* Prevent iOS Safari zoom on input focus */
+      input[type=text], textarea, .artUploadBar select { font-size:16px; }
+      .artUploadBtn { padding:8px 12px; font-size:12px; }
+      .primary { padding:12px 16px; font-size:14px; }
+      #pickPosition { padding:11px; font-size:13px; }
+      #panel.dragging { transform:translateY(110%); opacity:0; }
+
+      #info, #placementBar {
+        bottom:max(72px, calc(env(safe-area-inset-bottom) + 62px));
+        width:calc(100% - 24px); padding:13px 14px; border-radius:18px;
+      }
+      #info img { width:72px; height:72px; }
+      #info h2 { font-size:20px; }
+      #toast {
+        top:auto; bottom:max(72px, calc(env(safe-area-inset-bottom) + 62px));
+        font-size:12px; padding:10px 16px;
+      }
+      .appQrDialog {
+        padding:18px; border-radius:22px; max-height:90dvh; overflow:auto;
+      }
+      .appQrDialog img { max-width:min(260px, 70vw); }
+    }
+
+    @media (max-width: 440px) {
+      .brand { font-size:15px; }
+      .brand small { font-size:8px; letter-spacing:1.2px; }
+      .themePill { font-size:11px; padding:4px 10px; }
+      .bgPicker span { display:none; }
+      .stats b { font-size:20px; }
+      .cta { padding:10px 13px; font-size:12px; }
     }
   </style>
   <script type="importmap">{
@@ -358,17 +468,17 @@
   <div id="world"></div>
 
   <header>
-    <div>
+    <div class="brandWrap">
       <div class="brand">CHRISTMAS TOGETHER<small>HOLIDAY ORNAMENT STUDIO</small></div>
       <div class="themePill">✦ Deploy Your Dream</div>
       <div class="bgPicker" id="bgPicker" aria-label="เลือกพื้นหลังฉาก"><span>ฉากหลัง</span></div>
     </div>
     <div class="actions">
-      <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG">📷 บันทึกรูป</button>
-      <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks">✦ 3D Gallery</a>
-      <button class="iconBtn" id="home" title="มุมเริ่มต้น">⌂</button>
-      <button class="iconBtn" id="rotate" title="หมุนอัตโนมัติ">Ⅱ</button>
-      <button class="iconBtn" id="full" title="เต็มหน้าจอ">⛶</button>
+      <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG" aria-label="บันทึกรูปภาพต้นคริสต์มาส">📷<span class="btnLabel"> บันทึกรูป</span></button>
+      <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks" aria-label="3D Gallery">✦<span class="btnLabel"> 3D Gallery</span></a>
+      <button class="iconBtn" id="home" title="มุมเริ่มต้น" aria-label="มุมเริ่มต้น">⌂</button>
+      <button class="iconBtn" id="rotate" title="หมุนอัตโนมัติ" aria-label="หมุนอัตโนมัติ">Ⅱ</button>
+      <button class="iconBtn" id="full" title="เต็มหน้าจอ" aria-label="เต็มหน้าจอ">⛶</button>
     </div>
   </header>
 
@@ -406,9 +516,9 @@
   <section id="panel" hidden>
     <div id="panelResizer" title="ลากซ้าย-ขวาเพื่อขยายความกว้าง (ดับเบิลคลิกเพื่อรีเซ็ต)"></div>
     <div id="panelBody">
-    <button class="close pill" id="close" title="พับแถบด้านข้าง">›</button>
+    <button class="close pill" id="close" title="พับคลังของตกแต่ง" aria-label="พับคลังของตกแต่ง">✕</button>
     <h2>Ornament Library</h2>
-    <p class="muted" style="margin:2px 0 6px">ลากไปวางบนต้นไม้ · ลากขอบซ้ายเพื่อขยายแผง</p>
+    <p class="muted" style="margin:2px 0 6px"><span class="desktopOnly">ลากไปวางบนต้นไม้ · ลากขอบซ้ายเพื่อขยายแผง</span><span class="mobileOnly">แตะเลือกของตกแต่ง แล้วกดแขวนหรือแตะเลือกจุดบนต้นไม้</span></p>
 
     <div class="catTabs" id="catTabs"></div>
 
@@ -526,16 +636,27 @@
     roomEnv.dispose();
     pmrem.dispose();
 
+    function getDefaultCameraPose() {
+      const aspect = innerWidth / Math.max(innerHeight, 1);
+      if (aspect < 0.85) {
+        // Pull camera back gracefully on portrait smartphones so the full tree & topper stay framed
+        const z = THREE.MathUtils.clamp(12.2 / Math.max(aspect, 0.42), 23.5, 31.5);
+        return { pos: [0, 5.4, z], target: [0, 4.5, 0] };
+      }
+      return { pos: [0, 5.8, 20], target: [0, 4.7, 0] };
+    }
+
     const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 140);
-    camera.position.set(0, 5.8, 20);
+    const initialPose = getDefaultCameraPose();
+    camera.position.set(...initialPose.pos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 4.7, 0);
+    controls.target.set(...initialPose.target);
     controls.enableDamping = true;
     controls.autoRotate = true;
     controls.autoRotateSpeed = 0.65;
     controls.minDistance = 3.2;
-    controls.maxDistance = 30;
+    controls.maxDistance = 38;
     controls.maxPolarAngle = Math.PI * 0.51;
     controls.minPolarAngle = 0.13;
     controls.update();
@@ -1216,18 +1337,31 @@
     };
     $('closeAppQr').onclick = () => { $('appQrModal').hidden = true; };
     $('appQrModal').onclick = (e) => { if (e.target === $('appQrModal')) $('appQrModal').hidden = true; };
-    $('home').onclick = () => { camera.position.set(0, 5.8, 20); controls.target.set(0, 4.7, 0); controls.update(); $('info').hidden = true; };
+    $('home').onclick = () => {
+      const pose = getDefaultCameraPose();
+      camera.position.set(...pose.pos);
+      controls.target.set(...pose.target);
+      controls.update();
+      $('info').hidden = true;
+    };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
 
-    // Mouse / touch drag-to-resize for Ornament Library sidebar width
+    // Mouse / touch drag-to-resize for Ornament Library sidebar width (desktop only)
     const PANEL_WIDTH_KEY = 'christmas-panel-width';
     const panelEl = $('panel');
     const resizerEl = $('panelResizer');
-    const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
-    if (Number.isFinite(savedWidth) && savedWidth >= 280 && savedWidth <= 760) {
-      panelEl.style.width = `${savedWidth}px`;
+    function syncResponsivePanelWidth() {
+      if (window.innerWidth <= 780) {
+        panelEl.style.width = '';
+        return;
+      }
+      const savedWidth = Number(localStorage.getItem(PANEL_WIDTH_KEY));
+      if (Number.isFinite(savedWidth) && savedWidth >= 280 && savedWidth <= 760) {
+        panelEl.style.width = `${savedWidth}px`;
+      }
     }
+    syncResponsivePanelWidth();
     let resizeDrag = null;
     resizerEl.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) return;
@@ -1524,6 +1658,8 @@
 
     function startLibraryDrag(e, kind, btn) {
       if (e.button !== 0 || busy || pickingPosition || dragState || treeDrag) return;
+      // On mobile touch bottom sheet, preserve smooth native vertical scrolling inside the gallery
+      if (e.pointerType === 'touch' && window.innerWidth <= 780) return;
       dragState = { id: e.pointerId, x: e.clientX, y: e.clientY, kind, btn, active: false, src: btn.querySelector('img')?.src || '' };
       btn.setPointerCapture?.(e.pointerId);
     }
@@ -1675,6 +1811,8 @@
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
+      syncResponsivePanelWidth();
+      if (!$('panel').hidden) previewRenderer.resize();
     });
 
     // Scene Benchmark Telemetry & Adaptive Quality
@@ -1789,7 +1927,11 @@
       store = loadStore();
       await rebuild();
       updateSelectionUI();
-      if (innerWidth > 780) showPanel(true);
+      if (innerWidth > 780) {
+        showPanel(true);
+      } else {
+        $('qrDock').classList.add('collapsed');
+      }
       $('notice').textContent = '';
       requestAnimationFrame(animate);
 
