@@ -1581,7 +1581,7 @@
       for (const file of files) {
         try {
           const bmp = await createImageBitmap(file);
-          const maxSide = 640;
+          const maxSide = 512;
           const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
           const w = Math.max(1, Math.round(bmp.width * scale));
           const h = Math.max(1, Math.round(bmp.height * scale));
@@ -1589,7 +1589,9 @@
           c.width = w; c.height = h;
           c.getContext('2d').drawImage(bmp, 0, 0, w, h);
           bmp.close();
-          const dataUrl = c.toDataURL('image/png');
+          // Compress as WebP (preserves full alpha transparency at ~3-5x smaller size than PNG; auto-falls back to PNG if unsupported)
+          const webpUrl = c.toDataURL('image/webp', 0.84);
+          const dataUrl = webpUrl.startsWith('data:image/webp') ? webpUrl : c.toDataURL('image/png');
           const baseName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Custom Artwork';
           const added = catalog.addCustomArtwork({ displayName: baseName, style, dataUrl });
           if (!added) {
@@ -1629,7 +1631,8 @@
         const k = Math.max(512 / bmp.width, 512 / bmp.height);
         c.getContext('2d').drawImage(bmp, (512 - bmp.width * k) / 2, (512 - bmp.height * k) / 2, bmp.width * k, bmp.height * k);
         bmp.close();
-        currentPhoto = c.toDataURL('image/jpeg', 0.88);
+        const webpPhoto = c.toDataURL('image/webp', 0.84);
+        currentPhoto = webpPhoto.startsWith('data:image/webp') ? webpPhoto : c.toDataURL('image/jpeg', 0.86);
         if (!$('wishPopup').hidden) {
           $('wishThumb').src = currentPhoto;
           $('wishThumb').classList.remove('hidden');
