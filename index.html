@@ -156,11 +156,21 @@
     body.dark-scene .joinQR .qrTitle { color:#fff7eb; }
     body.dark-scene .joinQR .qrSub { color:#c8d5dc; }
     body.dark-scene .qrHideBtn, body.dark-scene .qrMiniPill { color:#ffedc2; }
-    #appQrModal {
+    #appQrModal, #photoExportModal {
       position:fixed; inset:0; z-index:120; background:rgba(12,22,19,.78);
       backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:20px;
     }
-    #appQrModal[hidden] { display:none !important; }
+    #appQrModal[hidden], #photoExportModal[hidden] { display:none !important; }
+    .photoExportDialog {
+      background:#fffaf4; border-radius:24px; padding:18px; max-width:420px; width:100%;
+      max-height:92dvh; overflow:auto; text-align:center;
+      box-shadow:0 24px 80px rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.7);
+    }
+    .photoExportDialog img {
+      width:100%; max-height:58dvh; object-fit:contain; display:block; margin:10px auto 12px;
+      border-radius:14px; border:1px solid var(--line); background:#11241e;
+      -webkit-touch-callout:default; user-select:auto;
+    }
     .appQrDialog {
       background:#fffaf4; border-radius:26px; padding:24px; max-width:390px; width:100%;
       text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.36); border:1px solid rgba(255,255,255,.7);
@@ -666,6 +676,20 @@
     </div>
   </div>
 
+  <div id="photoExportModal" hidden role="dialog" aria-label="บันทึกรูปภาพต้นคริสต์มาส">
+    <div class="photoExportDialog">
+      <div style="font-size:10px;font-weight:800;letter-spacing:1.8px;color:#255b42;text-transform:uppercase">✦ Deploy Your Dream</div>
+      <h2 style="margin:4px 0 4px;font:21px/1.15 Georgia,serif;color:#2c221d">บันทึกรูปภาพต้นคริสต์มาส</h2>
+      <p class="muted" style="margin:0;font-size:12px">แตะค้างที่รูปด้านล่าง แล้วเลือก <b>"บันทึกลงรูปภาพ" (Save to Photos)</b></p>
+      <img id="exportedPhotoImg" alt="Christmas Together Tree">
+      <div class="row" style="justify-content:center;gap:8px">
+        <button type="button" class="primary pill" id="shareExportPhoto" style="width:auto;margin:0;padding:10px 18px">📤 บันทึกเข้า Photos / แชร์</button>
+        <button type="button" class="subtle pill" id="downloadExportPhoto">⬇ ดาวน์โหลด</button>
+        <button type="button" class="subtle pill" id="closePhotoExport">ปิด</button>
+      </div>
+    </div>
+  </div>
+
   <div id="notice">กำลังโหลดฉาก 3D และคลังโมเดล…</div>
 
   <script type="module">
@@ -1039,7 +1063,7 @@
 
       // Subtle festive keepsake signature in bottom-left corner
       const pad = Math.round(Math.min(w, h) * 0.035);
-      const scale = Math.max(0.85, Math.min(1.6, w / 1280));
+      const scale = Math.max(0.68, Math.min(1.6, w / 1280));
       const dark = document.body.classList.contains('dark-scene');
       ctx.save();
       ctx.fillStyle = dark ? 'rgba(12, 24, 30, 0.56)' : 'rgba(32, 73, 54, 0.84)';
@@ -1064,12 +1088,67 @@
 
       marker.visible = prevMarker;
 
-      const a = document.createElement('a');
-      a.download = `christmas-together-deploy-your-dream-${currentBgTheme}.png`;
-      a.href = out.toDataURL('image/png');
-      a.click();
+      const fileName = `christmas-together-deploy-your-dream-${currentBgTheme}.png`;
+      const dataUrl = out.toDataURL('image/png');
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && innerWidth <= 1024);
+
+      // Build File synchronously inside click gesture so iOS Safari allows native Share Sheet ("Save Image" -> Photos!)
+      let pngFile = null;
+      try {
+        const bin = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        pngFile = new File([bytes], fileName, { type: 'image/png' });
+      } catch {}
+
+      lastExported = { dataUrl, fileName, pngFile };
+
+      if (isMobile) {
+        if (pngFile && navigator.canShare?.({ files: [pngFile] })) {
+          navigator.share({
+            files: [pngFile],
+            title: 'Christmas Together · Deploy Your Dream',
+          }).then(() => {
+            notify('เปิดเมนูบันทึกเข้า Photos เรียบร้อยแล้ว 🎄');
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            openPhotoExportModal();
+          });
+          return;
+        }
+        openPhotoExportModal();
+        return;
+      }
+
+      triggerPngDownload(dataUrl, fileName);
       notify('บันทึกรูปภาพต้นคริสต์มาสเรียบร้อยแล้ว 🎄');
     }
+
+    let lastExported = null;
+    function triggerPngDownload(dataUrl, fileName) {
+      const a = document.createElement('a');
+      a.download = fileName;
+      a.href = dataUrl;
+      a.click();
+    }
+    function openPhotoExportModal() {
+      if (!lastExported) return;
+      $('exportedPhotoImg').src = lastExported.dataUrl;
+      const canNativeShare = !!(lastExported.pngFile && navigator.canShare?.({ files: [lastExported.pngFile] }));
+      $('shareExportPhoto').classList.toggle('hidden', !canNativeShare);
+      $('photoExportModal').hidden = false;
+    }
+    $('shareExportPhoto').onclick = () => {
+      if (!lastExported?.pngFile || !navigator.canShare?.({ files: [lastExported.pngFile] })) return;
+      navigator.share({ files: [lastExported.pngFile], title: 'Christmas Together · Deploy Your Dream' }).catch(() => {});
+    };
+    $('downloadExportPhoto').onclick = () => {
+      if (!lastExported) return;
+      triggerPngDownload(lastExported.dataUrl, lastExported.fileName);
+      notify('กำลังดาวน์โหลดรูปภาพ 🎄');
+    };
+    $('closePhotoExport').onclick = () => { $('photoExportModal').hidden = true; };
+    $('photoExportModal').onclick = (e) => { if (e.target === $('photoExportModal')) $('photoExportModal').hidden = true; };
     $('exportPhoto').onclick = exportTreePhoto;
 
     // Stage 2 Modular Asset Manager, Catalog & Single Shared 360° PreviewRenderer
