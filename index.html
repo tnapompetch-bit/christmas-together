@@ -60,7 +60,13 @@
       border-color:#ffdf8a;
       box-shadow:0 0 0 2.5px #204936, 0 4px 12px rgba(0,0,0,.3);
     }
-    body.dark-scene .stats { color:#f7ede0; text-shadow:0 2px 14px rgba(0,0,0,.48); }
+    body.dark-scene .stats {
+      color:#f7ede0; text-shadow:0 2px 10px rgba(0,0,0,.38);
+      background:rgba(14,30,36,.74); backdrop-filter:blur(8px);
+      padding:8px 14px; border-radius:16px;
+      border:1px solid rgba(255,236,188,.26);
+      box-shadow:0 10px 28px rgba(0,0,0,.22);
+    }
     body.dark-scene .hint { background:rgba(16,32,42,.72); color:#e7eff5; border:1px solid rgba(255,255,255,.16); }
     .benchBox {
       position:fixed; left:16px; top:98px; z-index:200;
@@ -397,11 +403,11 @@
       .bgPicker span { font-size:9px; }
       .bgSwatch { width:20px; height:20px; }
       .actions {
-        gap:6px; flex-shrink:0; max-width:92px;
+        gap:5px; flex-shrink:0; max-width:122px;
         justify-content:flex-end;
       }
       .iconBtn {
-        min-width:38px; width:38px; height:38px; padding:0;
+        min-width:36px; width:36px; height:36px; padding:0;
         font-size:15px; box-shadow:0 6px 18px rgba(0,0,0,.14);
       }
       .iconBtn.textBtn { font-size:15px; }
@@ -540,6 +546,7 @@
     </div>
     <div class="actions">
       <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG" aria-label="บันทึกรูปภาพต้นคริสต์มาส">📷<span class="btnLabel"> บันทึกรูป</span></button>
+      <button class="iconBtn textBtn" id="clearTree" title="ลบของตกแต่งบนต้นไม้ทั้งหมด เพื่อเริ่มแต่งใหม่" aria-label="ล้างต้นไม้">🗑<span class="btnLabel"> ล้างต้นไม้</span></button>
       <a class="iconBtn textBtn" href="./gallery.html" title="Inspect all 3D GLB models & benchmarks" aria-label="3D Gallery">✦<span class="btnLabel"> 3D Gallery</span></a>
       <button class="iconBtn" id="home" title="มุมเริ่มต้น" aria-label="มุมเริ่มต้น">⌂</button>
       <button class="iconBtn" id="rotate" title="หมุนอัตโนมัติ" aria-label="หมุนอัตโนมัติ">Ⅱ</button>
@@ -738,13 +745,34 @@
     fillLight.position.set(8, 7, -8);
     scene.add(fillLight);
 
-    // Ground & soft shadow (preserved from V5.1)
+    // Soft radial-feathered snow ground stage (keeps horizon low so sky backdrop sweeps gracefully behind the tree)
+    const groundAlphaCanvas = document.createElement('canvas');
+    groundAlphaCanvas.width = groundAlphaCanvas.height = 256;
+    const gactx = groundAlphaCanvas.getContext('2d');
+    gactx.fillStyle = '#000';
+    gactx.fillRect(0, 0, 256, 256);
+    const gaGrad = gactx.createRadialGradient(128, 128, 52, 128, 128, 126);
+    gaGrad.addColorStop(0.0, '#ffffff');
+    gaGrad.addColorStop(0.76, '#ffffff');
+    gaGrad.addColorStop(0.92, '#777777');
+    gaGrad.addColorStop(1.0, '#000000');
+    gactx.fillStyle = gaGrad;
+    gactx.fillRect(0, 0, 256, 256);
+    const groundAlphaTex = new THREE.CanvasTexture(groundAlphaCanvas);
+
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(220, 220),
-      new THREE.MeshStandardMaterial({ color: 0xeadfd4, roughness: 1 })
+      new THREE.CircleGeometry(14.5, 72),
+      new THREE.MeshStandardMaterial({
+        color: 0xeadfd4,
+        roughness: 1,
+        transparent: true,
+        alphaMap: groundAlphaTex,
+        depthWrite: false,
+      })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.position.y = -0.12;
+    ground.renderOrder = -2;
     scene.add(ground);
 
     const shadowCanvas = document.createElement('canvas');
@@ -760,6 +788,7 @@
     );
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(0.6, 0.02, 0);
+    shadow.renderOrder = -1;
     scene.add(shadow);
 
     function makeGlowTexture() {
@@ -1477,6 +1506,21 @@
       controls.target.set(...pose.target);
       controls.update();
       $('info').hidden = true;
+    };
+    $('clearTree').onclick = async () => {
+      if (busy) return;
+      if (!store.decorations.length) {
+        notify('ต้นไม้ว่างอยู่แล้ว เริ่มเลือกของตกแต่งได้เลย 🎄');
+        return;
+      }
+      if (!confirm(`ลบของตกแต่งบนต้นไม้ทั้งหมด (${store.decorations.length} ชิ้น) เพื่อเริ่มแต่งต้นไม้ใหม่ใช่ไหม?`)) return;
+      $('wishPopup').hidden = true;
+      $('info').hidden = true;
+      editingIndex = -1;
+      store.decorations = [];
+      await rebuild();
+      persist();
+      notify('ล้างต้นไม้เรียบร้อยแล้ว เริ่มแต่งต้นไม้ของคุณได้เลย 🎄');
     };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();

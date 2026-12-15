@@ -192,9 +192,9 @@ export function createBackdropTexture(themeId, width = 1600, height = 900) {
     }
     ctx.restore();
 
-    drawStars(ctx, width, height, rand, 180, 0.62);
-    drawMountainRidge(ctx, width, height, height * 0.72, 75, 'rgba(10, 26, 33, 0.65)', 11);
-    drawMountainRidge(ctx, width, height, height * 0.78, 45, 'rgba(14, 34, 40, 0.8)', 29);
+    drawStars(ctx, width, height, rand, 180, 0.70);
+    drawMountainRidge(ctx, width, height, height * 0.78, 68, 'rgba(10, 26, 33, 0.62)', 11);
+    drawMountainRidge(ctx, width, height, height * 0.84, 42, 'rgba(14, 34, 40, 0.78)', 29);
   } else if (themeId === 'arctic-starlight') {
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0.0, '#0a1426');
@@ -222,9 +222,9 @@ export function createBackdropTexture(themeId, width = 1600, height = 900) {
     ctx.arc(width * 0.22 + 11, height * 0.20 - 5, 23, 0, Math.PI * 2);
     ctx.fill();
 
-    drawStars(ctx, width, height, rand, 210, 0.66);
+    drawStars(ctx, width, height, rand, 210, 0.72);
     drawBokehOrbs(ctx, width, height, rand, ['255, 214, 122', '255, 186, 98', '185, 222, 255'], 42);
-    drawMountainRidge(ctx, width, height, height * 0.76, 62, 'rgba(16, 33, 56, 0.65)', 41);
+    drawMountainRidge(ctx, width, height, height * 0.82, 56, 'rgba(16, 33, 56, 0.62)', 41);
   } else if (themeId === 'cozy-chalet') {
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0.0, '#230d14');
@@ -248,14 +248,14 @@ export function createBackdropTexture(themeId, width = 1600, height = 900) {
     // Default: Nordic Sunset (warm rose-terracotta dusk -> champagne peach -> soft ivory snow mist)
     const sky = ctx.createLinearGradient(0, 0, 0, height);
     sky.addColorStop(0.0, '#bf776b');
-    sky.addColorStop(0.40, '#f3c59e');
-    sky.addColorStop(0.72, '#efe3d5');
+    sky.addColorStop(0.50, '#f3c59e');
+    sky.addColorStop(0.80, '#efe3d5');
     sky.addColorStop(1.0, '#e8dcd0');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    // Soft glowing horizon sun halo
-    const sun = ctx.createRadialGradient(width * 0.5, height * 0.54, 24, width * 0.5, height * 0.54, width * 0.48);
+    // Soft glowing horizon sun halo positioned lower behind the tree
+    const sun = ctx.createRadialGradient(width * 0.5, height * 0.62, 24, width * 0.5, height * 0.62, width * 0.48);
     sun.addColorStop(0, 'rgba(255, 244, 224, 0.46)');
     sun.addColorStop(0.5, 'rgba(255, 213, 170, 0.18)');
     sun.addColorStop(1, 'rgba(255, 213, 170, 0)');
@@ -263,7 +263,7 @@ export function createBackdropTexture(themeId, width = 1600, height = 900) {
     ctx.fillRect(0, 0, width, height);
 
     drawBokehOrbs(ctx, width, height, rand, ['255, 246, 228', '255, 222, 180'], 24);
-    drawMountainRidge(ctx, width, height, height * 0.74, 54, 'rgba(186, 138, 122, 0.24)', 7);
+    drawMountainRidge(ctx, width, height, height * 0.82, 48, 'rgba(186, 138, 122, 0.22)', 7);
   }
 
   const tex = new THREE.CanvasTexture(c);
