@@ -48,6 +48,24 @@
       padding:5px 10px; border-radius:999px;
       border:1px solid rgba(255,255,255,.6); box-shadow:0 8px 24px rgba(0,0,0,.12);
     }
+    .livePill {
+      display:inline-flex; align-items:center; gap:5px; margin-left:6px; margin-top:9px;
+      padding:5px 10px; border-radius:999px; font-size:10px; font-weight:800; letter-spacing:.4px;
+      background:rgba(16,38,30,.78); color:#d6e6dd; border:1px solid rgba(255,255,255,.28);
+      backdrop-filter:blur(8px); vertical-align:middle;
+    }
+    .livePill .liveDot {
+      width:7px; height:7px; border-radius:999px; background:#f0b84c; display:inline-block;
+    }
+    .livePill.online { color:#e9fff2; border-color:rgba(110,245,172,.5); }
+    .livePill.online .liveDot {
+      background:#44e58f; box-shadow:0 0 8px #44e58f;
+      animation:livePulse 2s ease-in-out infinite;
+    }
+    @keyframes livePulse {
+      0%, 100% { opacity:1; transform:scale(1); }
+      50% { opacity:.55; transform:scale(.82); }
+    }
     .bgPicker span { font-size:10px; font-weight:800; color:#4b3e36; letter-spacing:.5px; margin-right:2px; }
     .bgSwatch {
       width:24px; height:24px; border-radius:999px; padding:0;
@@ -156,11 +174,20 @@
     body.dark-scene .joinQR .qrTitle { color:#fff7eb; }
     body.dark-scene .joinQR .qrSub { color:#c8d5dc; }
     body.dark-scene .qrHideBtn, body.dark-scene .qrMiniPill { color:#ffedc2; }
-    #appQrModal, #photoExportModal {
+    #appQrModal, #photoExportModal, #pinModal {
       position:fixed; inset:0; z-index:120; background:rgba(12,22,19,.78);
       backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:20px;
     }
-    #appQrModal[hidden], #photoExportModal[hidden] { display:none !important; }
+    #appQrModal[hidden], #photoExportModal[hidden], #pinModal[hidden] { display:none !important; }
+    .pinDialog {
+      background:#fffaf4; border-radius:24px; padding:22px; max-width:340px; width:100%;
+      text-align:center; box-shadow:0 24px 80px rgba(0,0,0,.38); border:1px solid rgba(255,255,255,.7);
+    }
+    .pinDialog input {
+      text-align:center; font-size:22px; letter-spacing:8px; font-weight:800;
+      margin:12px 0 6px; padding:11px 14px;
+    }
+    .pinErr { min-height:18px; margin:0 0 10px; font-size:12px; font-weight:700; color:#b32d2e; }
     .photoExportDialog {
       background:#fffaf4; border-radius:24px; padding:18px; max-width:420px; width:100%;
       max-height:92dvh; overflow:auto; text-align:center;
@@ -410,6 +437,7 @@
       .bgPicker {
         padding:4px 7px; gap:5px; margin-top:6px;
       }
+      .livePill { margin-left:4px; margin-top:6px; padding:4px 8px; font-size:9px; }
       .bgPicker span { font-size:9px; }
       .bgSwatch { width:20px; height:20px; }
       .actions {
@@ -553,6 +581,7 @@
       <div class="brand">CHRISTMAS TOGETHER<small>HOLIDAY ORNAMENT STUDIO</small></div>
       <div class="themePill">✦ Deploy Your Dream</div>
       <div class="bgPicker" id="bgPicker" aria-label="เลือกพื้นหลังฉาก"><span>ฉากหลัง</span></div>
+      <span class="livePill" id="liveBadge" title="ซิงก์ต้นไม้ร่วมกันแบบเรียลไทม์"><i class="liveDot"></i><span id="liveText">Connecting…</span></span>
     </div>
     <div class="actions">
       <button class="iconBtn textBtn" id="exportPhoto" title="บันทึกรูปภาพต้นคริสต์มาสเป็นไฟล์ PNG" aria-label="บันทึกรูปภาพต้นคริสต์มาส">📷<span class="btnLabel"> บันทึกรูป</span></button>
@@ -690,6 +719,20 @@
     </div>
   </div>
 
+  <div id="pinModal" hidden role="dialog" aria-label="ยืนยันรหัสแอดมินสำหรับล้างต้นไม้">
+    <div class="pinDialog">
+      <div style="font-size:10px;font-weight:800;letter-spacing:1.8px;color:#255b42;text-transform:uppercase">🔐 Admin Protection</div>
+      <h2 style="margin:4px 0 4px;font:21px/1.15 Georgia,serif;color:#2c221d">ล้างต้นไม้ทั้งหมด</h2>
+      <p class="muted" style="margin:0;font-size:12px">กรอกรหัส PIN แอดมินเพื่อล้างของตกแต่งของทุกคนในห้องนี้</p>
+      <input id="adminPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off">
+      <p class="pinErr" id="adminPinError"></p>
+      <div class="row" style="justify-content:center;gap:8px">
+        <button type="button" class="subtle pill" id="cancelPinModal">ยกเลิก</button>
+        <button type="button" class="wishDanger pill" id="confirmClearWithPin">🗑 ยืนยันล้างทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
   <div id="notice">กำลังโหลดฉาก 3D และคลังโมเดล…</div>
 
   <script type="module">
@@ -702,6 +745,7 @@
     import { createArtworkOrnament } from './js/artworkOrnaments.js';
     import { createPhotoOrnament, createGiftTagPlaque } from './js/photoOrnaments.js';
     import { SCENE_THEMES, createBackdropTexture } from './js/backgrounds.js';
+    import { RealtimeTreeSync, resolveRoomId } from './js/realtimeSync.js';
 
     const $ = (id) => document.getElementById(id);
     const TAU = Math.PI * 2;
@@ -1155,6 +1199,11 @@
     const assetManager = new AssetManager();
     const catalog = new OrnamentCatalog();
     const previewRenderer = new PreviewRenderer($('preview3d'));
+    const IS_BENCH_MODE = new URLSearchParams(location.search).get('bench') === '1';
+    const realtimeSync = IS_BENCH_MODE ? null : new RealtimeTreeSync(resolveRoomId());
+    let cloudSyncReady = false;
+    let syncQueue = Promise.resolve();
+    let rotSyncTimer = null;
 
     let activeCategory = 'nompong-3d';
     let currentKind = 'nompong-reindeer';
@@ -1163,6 +1212,70 @@
     let store = { decorations: [], topStarPhoto: '' };
     const objects = [];
     const swingGroups = [];
+
+    function enqueueSync(task) {
+      syncQueue = syncQueue.then(task).catch((err) => {
+        console.warn('[RealtimeSync]', err);
+      });
+      return syncQueue;
+    }
+
+    function updateStatsCounters() {
+      $('total').textContent = String(memberCount());
+      $('decorTotal').textContent = String(store.decorations.length);
+    }
+
+    function setLiveBadge(online, text) {
+      $('liveBadge').classList.toggle('online', !!online);
+      $('liveText').textContent = text;
+    }
+
+    async function upsertSceneOrnament(decor, { highlight = false } = {}) {
+      const existingIdx = decor.id ? store.decorations.findIndex((d) => d.id === decor.id) : -1;
+      if (existingIdx >= 0) {
+        store.decorations[existingIdx] = decor;
+        const oldRoot = objects[existingIdx];
+        if (oldRoot) {
+          scene.remove(oldRoot);
+          AssetManager.disposeInstance(oldRoot);
+        }
+        const { root, swing } = await createOrnamentObject(decor, existingIdx);
+        objects[existingIdx] = root;
+        swingGroups[existingIdx] = swing;
+      } else {
+        const idx = store.decorations.length;
+        store.decorations.push(decor);
+        const { root, swing } = await createOrnamentObject(decor, idx);
+        objects.push(root);
+        swingGroups.push(swing);
+        if (highlight) flashBranchMarker(decor);
+      }
+      updateStatsCounters();
+      persist();
+    }
+
+    function removeSceneOrnamentById(id) {
+      const idx = store.decorations.findIndex((d) => d.id === id);
+      if (idx < 0) return;
+      store.decorations.splice(idx, 1);
+      const [oldRoot] = objects.splice(idx, 1);
+      swingGroups.splice(idx, 1);
+      if (oldRoot) {
+        scene.remove(oldRoot);
+        AssetManager.disposeInstance(oldRoot);
+      }
+      for (let i = idx; i < objects.length; i++) {
+        setIndexRecursive(objects[i], i);
+      }
+      if (editingIndex === idx) {
+        editingIndex = -1;
+        $('wishPopup').hidden = true;
+      } else if (editingIndex > idx) {
+        editingIndex--;
+      }
+      updateStatsCounters();
+      persist();
+    }
 
     async function makeOrnamentModel(data, idx = 0) {
       const item = catalog.resolve(data.kind, true);
@@ -1586,20 +1699,60 @@
       controls.update();
       $('info').hidden = true;
     };
-    $('clearTree').onclick = async () => {
+    function openPinModal() {
+      $('adminPinInput').value = '';
+      $('adminPinError').textContent = '';
+      $('confirmClearWithPin').disabled = false;
+      $('pinModal').hidden = false;
+      setTimeout(() => $('adminPinInput').focus(), 40);
+    }
+    function closePinModal() {
+      $('pinModal').hidden = true;
+      $('adminPinError').textContent = '';
+    }
+    $('cancelPinModal').onclick = closePinModal;
+    $('pinModal').onclick = (e) => { if (e.target === $('pinModal')) closePinModal(); };
+    $('adminPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') $('confirmClearWithPin').click();
+    });
+    $('confirmClearWithPin').onclick = async () => {
+      const pin = $('adminPinInput').value.trim();
+      if (!pin) {
+        $('adminPinError').textContent = 'กรุณากรอกรหัส PIN แอดมิน';
+        return;
+      }
+      $('confirmClearWithPin').disabled = true;
+      $('adminPinError').textContent = '';
+      try {
+        if (realtimeSync && cloudSyncReady) {
+          await realtimeSync.clearRoomWithPin(pin);
+        } else if (pin !== '2026') {
+          throw new Error('INVALID_PIN');
+        }
+        $('wishPopup').hidden = true;
+        $('info').hidden = true;
+        editingIndex = -1;
+        store.decorations = [];
+        await rebuild();
+        persist();
+        closePinModal();
+        notify('ล้างต้นไม้ของทุกคนเรียบร้อยแล้ว เริ่มแต่งต้นไม้ใหม่ได้เลย 🎄');
+      } catch (err) {
+        const msg = String(err?.message || '');
+        $('adminPinError').textContent = msg.includes('INVALID_PIN') || err?.code === '42501'
+          ? 'รหัส PIN ไม่ถูกต้อง ลองใหม่อีกครั้ง'
+          : 'ไม่สามารถล้างต้นไม้ได้ กรุณาลองใหม่';
+      } finally {
+        $('confirmClearWithPin').disabled = false;
+      }
+    };
+    $('clearTree').onclick = () => {
       if (busy) return;
       if (!store.decorations.length) {
         notify('ต้นไม้ว่างอยู่แล้ว เริ่มเลือกของตกแต่งได้เลย 🎄');
         return;
       }
-      if (!confirm(`ลบของตกแต่งบนต้นไม้ทั้งหมด (${store.decorations.length} ชิ้น) เพื่อเริ่มแต่งต้นไม้ใหม่ใช่ไหม?`)) return;
-      $('wishPopup').hidden = true;
-      $('info').hidden = true;
-      editingIndex = -1;
-      store.decorations = [];
-      await rebuild();
-      persist();
-      notify('ล้างต้นไม้เรียบร้อยแล้ว เริ่มแต่งต้นไม้ของคุณได้เลย 🎄');
+      openPinModal();
     };
     $('rotate').onclick = () => { controls.autoRotate = !controls.autoRotate; $('rotate').textContent = controls.autoRotate ? 'Ⅱ' : '▶'; };
     $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
@@ -1757,6 +1910,19 @@
       objects[editingIndex] = root;
       swingGroups[editingIndex] = swing;
       persist();
+      if (realtimeSync && cloudSyncReady && updated.id) {
+        try {
+          const synced = await realtimeSync.updateOrnament(updated.id, updated);
+          if (synced) {
+            const idx = store.decorations.findIndex((d) => d.id === synced.id);
+            if (idx >= 0) store.decorations[idx] = synced;
+            if (synced.photo && item.needsPhoto) currentPhoto = synced.photo;
+            persist();
+          }
+        } catch (err) {
+          console.warn('[RealtimeSync update]', err);
+        }
+      }
     }
 
     function scheduleLiveTextSync() {
@@ -1776,16 +1942,31 @@
         d.rotY = +$('wishRotY').value;
         objects[editingIndex].rotation.y = d.a + d.rotY;
         persist();
+        if (realtimeSync && cloudSyncReady && d.id) {
+          const snapshot = { ...d };
+          clearTimeout(rotSyncTimer);
+          rotSyncTimer = setTimeout(() => {
+            void realtimeSync.updateOrnament(snapshot.id, snapshot).catch((e) => console.warn('[RealtimeSync rot]', e));
+          }, 220);
+        }
       }
     });
     $('wishDone').onclick = () => void closeWishPopup(true);
     $('wishClose').onclick = () => void closeWishPopup(false);
     $('wishDelete').onclick = async () => {
       if (editingIndex < 0 || !store.decorations[editingIndex]) return;
-      store.decorations.splice(editingIndex, 1);
-      editingIndex = -1;
-      await rebuild();
-      persist();
+      const target = store.decorations[editingIndex];
+      if (target.id) {
+        removeSceneOrnamentById(target.id);
+        if (realtimeSync && cloudSyncReady) {
+          void realtimeSync.deleteOrnament(target.id).catch((e) => console.warn('[RealtimeSync delete]', e));
+        }
+      } else {
+        store.decorations.splice(editingIndex, 1);
+        editingIndex = -1;
+        await rebuild();
+        persist();
+      }
       $('wishPopup').hidden = true;
       resetForm();
       notify('ลบของตกแต่งออกแล้ว');
@@ -1818,20 +1999,34 @@
           rotY: +$('wishRotY').value,
         };
         const editing = editingIndex >= 0;
-        if (editing) {
-          store.decorations[editingIndex] = payload;
-        } else {
-          store.decorations.push(payload);
-          editingIndex = store.decorations.length - 1;
+        let savedDecor = payload;
+        if (realtimeSync && cloudSyncReady) {
+          if (editing && store.decorations[editingIndex]?.id) {
+            savedDecor = await realtimeSync.updateOrnament(store.decorations[editingIndex].id, payload);
+          } else {
+            savedDecor = await realtimeSync.insertOrnament(payload);
+          }
+        } else if (!savedDecor.id) {
+          savedDecor.id = crypto.randomUUID?.() || `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
         }
-        await rebuild();
-        persist();
+        await enqueueSync(async () => {
+          await upsertSceneOrnament(savedDecor);
+          editingIndex = store.decorations.findIndex((d) => d.id === savedDecor.id);
+        });
         updateSelectionUI();
         $('info').hidden = true;
         if (!silent) {
           notify(editing ? 'อัปเดต ornament แล้ว' : `แขวน ${item.displayName} แล้ว`);
         }
         return true;
+      } catch (err) {
+        if (String(err?.message || '').includes('ROOM_FULL')) {
+          notify('ต้นไม้เต็ม 50 ชิ้นแล้ว');
+        } else {
+          console.warn('[RealtimeSync commit]', err);
+          notify('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+        }
+        return false;
       } finally { busy = false; }
     }
 
@@ -1880,6 +2075,9 @@
           d.a = candidate.a;
           moveRoot(objects[editingIndex], candidate, d.rotY || 0);
           persist();
+          if (realtimeSync && cloudSyncReady && d.id) {
+            void realtimeSync.updateOrnament(d.id, d).catch((e) => console.warn('[RealtimeSync move]', e));
+          }
           notify('ย้ายตำแหน่งเรียบร้อยแล้ว 🎄');
         }
       }
@@ -2049,9 +2247,14 @@
         ? treePositionAt(e.clientX + d.dx, e.clientY + d.dy, true) : null;
       if (!pos) { moveRoot(d.root, d.original, d.original.rotY); if (!cancel) notify('คืนตำแหน่งเดิม — วางบนกิ่งต้นไม้'); return; }
       moveRoot(d.root, pos, d.original.rotY);
-      Object.assign(store.decorations[d.idx], pos);
+      const targetDecor = store.decorations[d.idx];
+      Object.assign(targetDecor, pos);
       if (editingIndex === d.idx) { draftPos = { h: pos.h, a: pos.a }; }
-      persist(); notify('ย้าย ornament แล้ว');
+      persist();
+      if (realtimeSync && cloudSyncReady && targetDecor?.id) {
+        void realtimeSync.updateOrnament(targetDecor.id, targetDecor).catch((e) => console.warn('[RealtimeSync drag]', e));
+      }
+      notify('ย้าย ornament แล้ว');
     }
     treeCanvas.addEventListener('pointerup', (e) => finishTreeDrag(e), true);
     treeCanvas.addEventListener('pointercancel', (e) => finishTreeDrag(e, true), true);
@@ -2081,7 +2284,21 @@
       const row = document.createElement('div'); row.className = 'row'; row.style.justifyContent = 'center';
       const editBtn = document.createElement('button'); editBtn.className = 'subtle pill'; editBtn.textContent = 'แก้ไข / หมุน'; editBtn.onclick = () => editItem(idx);
       const delBtn = document.createElement('button'); delBtn.className = 'subtle pill'; delBtn.textContent = 'ลบ';
-      delBtn.onclick = async () => { store.decorations.splice(idx, 1); await rebuild(); persist(); box.hidden = true; };
+      delBtn.onclick = async () => {
+        const target = store.decorations[idx];
+        box.hidden = true;
+        if (target?.id) {
+          removeSceneOrnamentById(target.id);
+          if (realtimeSync && cloudSyncReady) {
+            void realtimeSync.deleteOrnament(target.id).catch((e) => console.warn('[RealtimeSync info-del]', e));
+          }
+        } else {
+          store.decorations.splice(idx, 1);
+          await rebuild();
+          persist();
+        }
+        notify('ลบของตกแต่งออกแล้ว');
+      };
       row.append(editBtn, delBtn);
       box.append(row);
       box.hidden = false;
@@ -2206,6 +2423,57 @@
       renderCategoryTabs();
       renderGalleryGrid();
       store = loadStore();
+
+      if (realtimeSync) {
+        try {
+          const remoteDecorations = await realtimeSync.fetchAll();
+          store.decorations = remoteDecorations;
+          cloudSyncReady = true;
+          persist();
+          realtimeSync.subscribe({
+            onInsert(decor) {
+              const fromOther = decor.clientId && decor.clientId !== realtimeSync.clientId;
+              void enqueueSync(async () => {
+                const alreadyExists = store.decorations.some((d) => d.id === decor.id);
+                await upsertSceneOrnament(decor, { highlight: fromOther && !alreadyExists });
+                if (fromOther && !alreadyExists) {
+                  const label = decor.name || catalog.resolve(decor.kind, true).displayName;
+                  notify(`✨ มีคนแขวน ${label} บนต้นไม้!`);
+                }
+              });
+            },
+            onUpdate(decor) {
+              void enqueueSync(async () => {
+                // Avoid overwriting the user's own active typing/dragging echo if identical
+                const idx = store.decorations.findIndex((d) => d.id === decor.id);
+                if (idx >= 0 && idx === editingIndex && !$('wishPopup').hidden && decor.clientId === realtimeSync.clientId) {
+                  return;
+                }
+                await upsertSceneOrnament(decor);
+              });
+            },
+            onDelete(id) {
+              void enqueueSync(async () => {
+                removeSceneOrnamentById(id);
+              });
+            },
+            onStatus(status) {
+              if (status === 'SUBSCRIBED') {
+                setLiveBadge(true, 'Live Sync');
+              } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                setLiveBadge(false, 'Reconnecting…');
+              }
+            },
+          });
+        } catch (err) {
+          console.warn('[RealtimeSync boot fallback]', err);
+          cloudSyncReady = false;
+          setLiveBadge(false, 'Offline');
+        }
+      } else {
+        setLiveBadge(false, 'Bench Mode');
+      }
+
       await rebuild();
       updateSelectionUI();
       if (innerWidth > 780) {
