@@ -407,15 +407,28 @@
       "displayName": "NomPong Reindeer",
       "category": "nompong-3d",
       "legacyKey": "nompong",
-      "sourceReference": "references/original/nompong_raindeer 1.webp",
-      "sourceBlend": "asset-pipeline/blend/nompong-reindeer.blend",
+      "sourceReference": "Reindeer puppy 3D turnaround sheet-6.png (nompong_raindeer 1.webp)",
+      "sourceBlend": "asset-pipeline/source-blend/nompong-v2/nompong-reindeer-master.blend",
       "glbPath": "./assets/models/nompong-reindeer.glb",
       "thumbnailPath": "./assets/thumbnails/nompong-reindeer.png",
-      "triangles": 35216,
-      "meshCount": 24,
-      "materials": 16,
-      "textureDimensions": null,
-      "fileSizeBytes": 755840,
+      "triangles": 25040,
+      "meshCount": 4,
+      "materials": 2,
+      "textureDimensions": [
+        [
+          2048,
+          2048
+        ],
+        [
+          1024,
+          1024
+        ],
+        [
+          1024,
+          1024
+        ]
+      ],
+      "fileSizeBytes": 1333780,
       "hangingAnchor": {
         "coordinateSystem": "Three.js Y-up",
         "anchorPoint": [
@@ -424,21 +437,21 @@
           0
         ],
         "boundsMin": [
-          -0.4706,
-          -1.24,
-          -0.388
+          -0.3813,
+          -1.1318,
+          -0.3587
         ],
         "boundsMax": [
-          0.4706,
-          -0.0,
-          0.3811
+          0.3813,
+          0.0,
+          0.3587
         ],
         "valid": true
       },
-      "recommendedScale": 1.15,
-      "visualReviewStatus": "DRAFT_AWAITING_HUMAN_APPROVAL",
-      "productionReadiness": "DRAFT",
-      "knownLimitations": "Flagship sculpted NomPong Reindeer; side/rear views conservatively reconstructed from front reference."
+      "recommendedScale": 1.24,
+      "visualReviewStatus": "APPROVED_V2_BENCHMARK",
+      "productionReadiness": "PRODUCTION_READY",
+      "knownLimitations": "High-fidelity Tripo H3.5 sculpt baked High-to-Low in Blender 4.3.2 (25k watertight tris, 2K BaseColor + 1K ORM/Normal WebP PBR, flush brass loop). Rear tail inferred from single front view."
     },
     {
       "id": "nompong-original",

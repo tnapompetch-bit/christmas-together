@@ -1,9 +1,14 @@
 # Local-only private/unapproved reference images and artwork
 asset-pipeline/source-references/
+asset-pipeline/reports/nompong-v2-multiview-contact-sheet.jpg
 assets/local-artwork/
 
-# Large temporary renders and heavy Blender source binaries (reproducible via asset-pipeline/scripts/)
+# Large temporary renders, raw incoming scans, baked intermediates, and heavy Blender source binaries
 asset-pipeline/renders/
+asset-pipeline/incoming/
+asset-pipeline/source-blend/
+asset-pipeline/candidates/
+asset-pipeline/textures/
 asset-pipeline/blend/*.blend
 asset-pipeline/blend/*.blend1
 asset-pipeline/blend/*.blend2
